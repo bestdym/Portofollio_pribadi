@@ -36,6 +36,24 @@ const typeIconMap: Record<
   Education: GraduationCap,
 };
 
+const typeBadgeClassMap: Record<ExperienceType, string> = {
+  Work: 'bg-[#EEF0FA] text-[#45508A] border border-[#D3D8F0]',
+  Internship: 'bg-[#EEF0FA] text-[#45508A] border border-[#D3D8F0]',
+  Award: 'bg-[#FDF0E7] text-[#9A5528] border border-[#F4D6BF]',
+  Certification: 'bg-[#E9F5EE] text-[#2F6F4E] border border-[#C6E5D4]',
+  Project: 'bg-[#F1EEF9] text-[#5B4D8E] border border-[#DCD5F0]',
+  Education: 'bg-[#EBF2F8] text-[#355E84] border border-[#CDE0EF]',
+};
+
+const typeBulletClassMap: Record<ExperienceType, string> = {
+  Work: 'bg-[#6E7BBF]',
+  Internship: 'bg-[#6E7BBF]',
+  Award: 'bg-[#D98C5F]',
+  Certification: 'bg-[#5BA882]',
+  Project: 'bg-[#8A7AC2]',
+  Education: 'bg-[#5B8EB8]',
+};
+
 const STEP_ANGLE = 40; // degrees between each year along the curved arc
 const DIAL_RADIUS = 132; // px radius of the rotary dial
 
@@ -398,6 +416,10 @@ export default function ExperienceSection() {
                 >
                   {currentGroup.items.map((item, idx) => {
                     const TypeIcon = typeIconMap[item.type] || Briefcase;
+                    const badgeClass =
+                      typeBadgeClassMap[item.type] ||
+                      'bg-[#EEF0FA] text-[#45508A] border border-[#D3D8F0]';
+                    const bulletClass = typeBulletClassMap[item.type] || 'bg-[#6E7BBF]';
 
                     return (
                       <motion.article
@@ -413,7 +435,9 @@ export default function ExperienceSection() {
                       >
                         {/* Top Badge & Period */}
                         <div className="flex items-center justify-between gap-2 mb-4">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-neutral-950 text-white">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full ${badgeClass}`}
+                          >
                             <TypeIcon className="w-3 h-3" />
                             {item.type}
                           </span>
@@ -452,7 +476,7 @@ export default function ExperienceSection() {
                               key={bIdx}
                               className="text-xs text-neutral-600 leading-relaxed flex items-start gap-2"
                             >
-                              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-neutral-400 shrink-0" />
+                              <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${bulletClass}`} />
                               <span>{bullet}</span>
                             </li>
                           ))}
@@ -460,11 +484,11 @@ export default function ExperienceSection() {
 
                         {/* Tags */}
                         {item.tags.length > 0 && (
-                          <div className="pt-3.5 border-t border-neutral-200/70 flex flex-wrap gap-1.5 mt-auto">
+                          <div className="pt-3.5 border-t border-neutral-100 flex flex-wrap gap-1.5 mt-auto">
                             {item.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-700"
+                                className="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-neutral-50 border border-neutral-200/90 text-neutral-700"
                               >
                                 {tag}
                               </span>
