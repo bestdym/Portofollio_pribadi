@@ -34,9 +34,11 @@ ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow public insert" ON public.messages
   FOR INSERT WITH CHECK (true);
 
--- 4. Kebijakan agar Admin dapat membaca pesan
+-- 4. Kebijakan agar Admin dapat membaca dan menghapus pesan
 CREATE POLICY "Allow public read" ON public.messages
   FOR SELECT USING (true);
+CREATE POLICY "Allow public delete" ON public.messages
+  FOR DELETE USING (true);
 `;
 
   const handleCopySql = () => {
@@ -72,10 +74,10 @@ CREATE POLICY "Allow public read" ON public.messages
               </p>
 
               {/* SQL Code Block */}
-              <div className="relative mt-3 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto border border-slate-800">
+              <div className="relative mt-3 rounded-2xl bg-neutral-950 text-neutral-100 p-4 font-mono text-xs overflow-x-auto border border-neutral-800">
                 <button
                   onClick={handleCopySql}
-                  className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-sans text-xs font-semibold shadow-xs transition-colors"
+                  className="absolute top-3 right-3 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-neutral-200 text-neutral-950 font-sans text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -114,30 +116,30 @@ CREATE POLICY "Allow public read" ON public.messages
       ) : (
         <>
           {/* Search bar */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between gap-4">
+          <div className="bg-white/90 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border border-neutral-200/90 shadow-[0_6px_24px_rgba(0,0,0,0.03)] flex items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Cari pesan berdasarkan nama, email, isi pesan..."
-                className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50/50"
+                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-full border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-neutral-50/70 focus:bg-white transition-all"
               />
             </div>
-            <div className="text-xs font-semibold text-slate-500">
+            <div className="text-xs font-semibold text-neutral-500 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200/80">
               Total: {messages.length} pesan
             </div>
           </div>
 
           {/* Messages List */}
           {filteredMessages.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-12 text-center">
-              <Mail className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-base font-semibold text-slate-800">
+            <div className="bg-neutral-50/70 rounded-3xl border border-neutral-200/90 p-12 text-center">
+              <Mail className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
+              <h3 className="text-base font-semibold text-neutral-900">
                 {searchTerm ? 'Tidak ada pesan yang cocok' : 'Kotak masuk masih kosong'}
               </h3>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              <p className="text-xs text-neutral-500 mt-1 max-w-sm mx-auto">
                 {searchTerm
                   ? 'Coba gunakan kata kunci pencarian yang lain.'
                   : 'Pesan yang dikirim pengunjung melalui formulir kontak di website Anda akan muncul di sini.'}
@@ -148,18 +150,18 @@ CREATE POLICY "Allow public read" ON public.messages
               {filteredMessages.map((msg) => (
                 <div
                   key={msg.id}
-                  className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition-all space-y-3"
+                  className="bg-white rounded-3xl border border-neutral-200/90 p-5 sm:p-6 shadow-[0_6px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.06)] transition-all space-y-3"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-100">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 font-bold flex items-center justify-center text-sm shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-neutral-950 text-white font-bold flex items-center justify-center text-sm shrink-0">
                         {msg.name ? msg.name.charAt(0).toUpperCase() : '?'}
                       </div>
                       <div>
-                        <h4 className="font-bold text-slate-900 text-sm">{msg.name}</h4>
+                        <h4 className="font-bold text-neutral-950 text-sm">{msg.name}</h4>
                         <a
                           href={`mailto:${msg.email}`}
-                          className="text-xs text-blue-600 hover:underline"
+                          className="text-xs text-neutral-500 hover:text-neutral-950 hover:underline transition-colors"
                         >
                           {msg.email}
                         </a>
@@ -167,7 +169,7 @@ CREATE POLICY "Allow public read" ON public.messages
                     </div>
 
                     <div className="flex items-center gap-3 self-end sm:self-center">
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-neutral-400">
                         {msg.created_at
                           ? new Date(msg.created_at).toLocaleString('id-ID', {
                               dateStyle: 'medium',
@@ -177,7 +179,7 @@ CREATE POLICY "Allow public read" ON public.messages
                       </span>
                       <button
                         onClick={() => onDeleteMessage(msg.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-1.5 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors cursor-pointer"
                         title="Hapus Pesan"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -185,7 +187,7 @@ CREATE POLICY "Allow public read" ON public.messages
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-700 whitespace-pre-wrap leading-relaxed bg-slate-50/60 p-3.5 rounded-xl border border-slate-100">
+                  <p className="text-xs sm:text-sm text-neutral-700 whitespace-pre-wrap leading-relaxed bg-neutral-50/80 p-4 rounded-2xl border border-neutral-200/70">
                     {msg.message}
                   </p>
                 </div>

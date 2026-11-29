@@ -1,16 +1,17 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
+import { motion } from 'framer-motion';
+import {
+  LayoutDashboard,
   BookOpen,
   MessageSquare,
-  FolderKanban, 
-  Mail, 
-  Database, 
-  ArrowUpRight, 
-  Sparkles, 
+  FolderKanban,
+  Mail,
+  Database,
+  ArrowUpRight,
+  Sparkles,
   ShieldCheck,
   LogOut,
-  X
+  X,
 } from 'lucide-react';
 import type { AdminTab } from '../../types/admin';
 import { siteProfile } from '../../config/siteProfile';
@@ -83,35 +84,37 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     <>
       {/* Mobile Backdrop */}
       {isOpen && (
-        <div 
+        <div
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-neutral-950/25 backdrop-blur-xs z-40 lg:hidden"
         />
       )}
 
-      {/* Sidebar Container */}
+      {/* Light Monochrome Liquid-Glass Sidebar */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-900 text-slate-200 border-r border-slate-800 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white/80 backdrop-blur-2xl text-neutral-800 border-r border-neutral-200/80 shadow-[8px_0_32px_rgba(0,0,0,0.03)] flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand Header */}
-        <div className="p-6 border-b border-slate-800/80 flex items-center justify-between">
+        <div className="p-6 border-b border-neutral-200/70 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-bold text-lg">
-              <Sparkles className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-2xl bg-neutral-950 flex items-center justify-center shadow-[0_8px_20px_rgba(0,0,0,0.16)] text-white">
+              <Sparkles className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h2 className="font-bold text-white text-base tracking-wide flex items-center gap-1.5">
+              <h2 className="font-display font-black text-neutral-950 text-base tracking-tight">
                 Admin Studio
               </h2>
-              <p className="text-xs text-slate-400">Portfolio Control Center</p>
+              <p className="text-[11px] text-neutral-400 font-medium">
+                Portfolio Control Center
+              </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 lg:hidden"
+            className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-950 hover:bg-neutral-100 lg:hidden transition-colors cursor-pointer"
             aria-label="Tutup Menu"
           >
             <X className="w-5 h-5" />
@@ -119,7 +122,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </div>
 
         {/* Database Status Indicator */}
-        <div className="mx-4 my-3 px-3.5 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 flex items-center justify-between">
+        <div className="mx-4 my-3.5 px-3.5 py-2.5 rounded-2xl bg-neutral-50/90 border border-neutral-200/80 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="relative flex h-2.5 w-2.5">
               {isSupabaseConnected ? (
@@ -131,16 +134,18 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
               )}
             </span>
-            <span className="text-xs font-medium text-slate-300">
+            <span className="text-xs font-semibold text-neutral-700">
               {isSupabaseConnected ? 'Supabase Terhubung' : 'Mode Offline/Demo'}
             </span>
           </div>
-          <ShieldCheck className={`w-4 h-4 ${isSupabaseConnected ? 'text-emerald-400' : 'text-amber-400'}`} />
+          <ShieldCheck
+            className={`w-4 h-4 ${isSupabaseConnected ? 'text-emerald-600' : 'text-amber-500'}`}
+          />
         </div>
 
-        {/* Navigation Menu */}
-        <div className="flex-1 px-4 py-4 space-y-1.5 overflow-y-auto">
-          <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-2">
+        {/* Navigation Menu (Liquid Glass Active Pill matching front Navbar) */}
+        <div className="flex-1 px-4 py-3 space-y-1 overflow-y-auto">
+          <div className="text-[10px] font-semibold text-neutral-400 uppercase tracking-[0.2em] px-3 mb-2">
             Menu Utama
           </div>
 
@@ -154,25 +159,39 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   onSelectTab(item.id);
                   onClose();
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`relative w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25 font-semibold'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
+                    ? 'text-neutral-950 font-semibold'
+                    : 'text-neutral-500 hover:text-neutral-950 hover:bg-neutral-100/70 font-medium'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                {isActive && (
+                  <motion.span
+                    layoutId="adminSidebarGlassPill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white via-neutral-100/80 to-neutral-200/55 border border-white ring-1 ring-neutral-900/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.07),inset_0_1.5px_1px_rgba(255,255,255,1)]"
+                  />
+                )}
+
+                <div className="relative z-10 flex items-center gap-3">
+                  <Icon
+                    className={`w-4 h-4 ${
+                      isActive ? 'text-neutral-950' : 'text-neutral-400'
+                    }`}
+                  />
                   <span>{item.label}</span>
                 </div>
 
                 {item.badge !== null && (
                   <span
-                    className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                      isActive
-                        ? 'bg-blue-700/80 text-white'
-                        : item.badge === 'Live'
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                        : 'bg-slate-800 text-slate-300 border border-slate-700'
+                    className={`relative z-10 text-[11px] px-2 py-0.5 rounded-full font-semibold ${
+                      item.badge === 'Live'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                        : item.badge === 'Warning'
+                        ? 'bg-amber-50 text-amber-700 border border-amber-200/80'
+                        : isActive
+                        ? 'bg-neutral-950 text-white'
+                        : 'bg-neutral-100 text-neutral-600 border border-neutral-200/80'
                     }`}
                   >
                     {item.badge}
@@ -184,37 +203,37 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </div>
 
         {/* Bottom Profile & Public Site Link */}
-        <div className="p-4 border-t border-slate-800/80 bg-slate-900/50 space-y-3">
+        <div className="p-4 border-t border-neutral-200/70 bg-neutral-50/60 space-y-3">
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between w-full px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700/80 border border-slate-700/60 transition-colors group"
+            className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-full text-xs font-semibold text-neutral-700 bg-white hover:bg-neutral-950 hover:text-white border border-neutral-200/90 hover:border-neutral-950 shadow-[0_4px_12px_rgba(0,0,0,0.03)] transition-all group"
           >
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+              <span className="w-2 h-2 rounded-full bg-neutral-950 group-hover:bg-white transition-colors"></span>
               Lihat Web Portofolio
             </span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-400 transition-colors" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-white transition-colors" />
           </a>
 
           <div className="flex items-center justify-between gap-2 px-1 pt-1">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 shrink-0">
+              <div className="w-9 h-9 rounded-full bg-neutral-950 text-white flex items-center justify-center text-xs font-bold shrink-0">
                 {siteProfile.name.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-slate-200 truncate">
+                <p className="text-xs font-bold text-neutral-950 truncate">
                   {siteProfile.name}
                 </p>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-[11px] text-neutral-500 truncate">
                   {siteProfile.title}
                 </p>
               </div>
             </div>
             <button
               onClick={onLogout}
-              className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+              className="p-2 rounded-full text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer"
               title="Keluar dari Admin"
               aria-label="Keluar dari Admin"
             >

@@ -134,11 +134,12 @@ export const usePortfolioData = () => {
           return;
         }
 
-        // Fetch projects (fallback ke dummyProjects jika Supabase gagal/paused)
+        // Fetch projects ordered by Admin weight first, then newest (fallback ke dummyProjects jika gagal)
         try {
           const { data: projectsData, error: projectsError } = await supabase
             .from('projects')
             .select('*')
+            .order('weight', { ascending: true })
             .order('created_at', { ascending: false });
 
           if (!projectsError && projectsData) {

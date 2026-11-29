@@ -29,6 +29,7 @@ export default function Admin() {
   
   // Data states
   const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [isProjectsReady, setIsProjectsReady] = useState(false);
   const [blogs, setBlogs] = useState<BlogPostItem[]>([]);
   const [isBlogsReady, setIsBlogsReady] = useState(false);
   const [blogComments, setBlogComments] = useState<BlogCommentItem[]>([]);
@@ -64,16 +65,22 @@ export default function Admin() {
 
     try {
       // 1. Fetch projects
-      const { data: projData, error: projError } = await supabase
-        .from('projects')
-        .select('*')
-        .order('weight', { ascending: true })
-        .order('created_at', { ascending: false });
+      try {
+        const { data: projData, error: projError } = await supabase
+          .from('projects')
+          .select('*')
+          .order('weight', { ascending: true })
+          .order('created_at', { ascending: false });
 
-      if (!projError && projData) {
-        setProjects(projData as ProjectItem[]);
-      } else if (projError) {
-        console.error('Projects fetch error:', projError);
+        if (!projError && projData) {
+          setProjects(projData as ProjectItem[]);
+          setIsProjectsReady(true);
+        } else {
+          if (projError) console.error('Projects fetch error:', projError);
+          setIsProjectsReady(false);
+        }
+      } catch {
+        setIsProjectsReady(false);
       }
 
       // 2. Fetch messages (if table exists)
@@ -163,13 +170,10 @@ export default function Admin() {
 
   const handleSaveProject = async (projectData: Partial<ProjectItem>) => {
     if (projectToEdit) {
-      // Update
+      // Update (avoid sending updated_at so it stays compatible with current projects table schema)
       const { error } = await supabase
         .from('projects')
-        .update({
-          ...projectData,
-          updated_at: new Date().toISOString(),
-        })
+        .update(projectData)
         .eq('id', projectToEdit.id);
 
       if (error) throw error;
@@ -212,7 +216,7 @@ export default function Admin() {
 
     const { error } = await supabase
       .from('projects')
-      .update({ featured: nextFeatured, updated_at: new Date().toISOString() })
+      .update({ featured: nextFeatured })
       .eq('id', project.id);
 
     if (error) {
@@ -359,7 +363,28 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-800 flex">
+    <div className="min-h-screen bg-white text-neutral-950 font-sans selection:bg-neutral-900 selection:text-white flex relative overflow-x-clip">
+      {/* Subtle monochrome ambient backdrop matching front page */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+      >
+        <div
+          className="absolute -top-32 right-0 w-[34rem] h-[34rem] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(229,229,229,0.5) 0%, rgba(229,229,229,0) 70%)',
+          }}
+        />
+        <div
+          className="absolute bottom-0 left-60 w-[28rem] h-[28rem] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(240,240,240,0.55) 0%, rgba(240,240,240,0) 70%)',
+          }}
+        />
+      </div>
+
       {/* Sidebar Component */}
       <AdminSidebar
         currentTab={currentTab}
@@ -375,7 +400,7 @@ export default function Admin() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-72 transition-all">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 lg:pl-72 transition-all">
         {/* Top Header */}
         <AdminHeader
           currentTab={currentTab}
@@ -389,9 +414,11 @@ export default function Admin() {
         {/* Dynamic Body Content */}
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
           {loading ? (
-            <div className="flex flex-col items-center justify-center min-h-[50vh] text-slate-400 gap-3">
-              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-              <p className="text-sm font-medium">Memuat data admin...</p>
+            <div className="flex flex-col items-center justify-center min-h-[50vh] text-neutral-400 gap-3">
+              <Loader2 className="w-7 h-7 animate-spin text-neutral-900" />
+              <p className="text-xs uppercase tracking-[0.2em] font-semibold text-neutral-400">
+                Memuat data admin...
+              </p>
             </div>
           ) : (
             <>
@@ -460,6 +487,7 @@ export default function Admin() {
                   commentCount={blogComments.length}
                   isCommentsReady={isCommentsReady}
                   projectCount={projects.length}
+                  isProjectsReady={isProjectsReady}
                   messageCount={messages.length}
                   isMessagesReady={isMessagesReady}
                   onRefresh={() => fetchData(true)}

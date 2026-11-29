@@ -42,16 +42,35 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        {/* Login Card */}
-        <div className="bg-white rounded-3xl border border-neutral-200/90 shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-7 sm:p-9 space-y-6">
+    <div className="relative min-h-screen bg-white text-neutral-950 flex items-center justify-center p-4 overflow-hidden">
+      {/* Subtle monochrome Hero-inspired ambient geometry */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[6.5rem] sm:text-[10rem] md:text-[13rem] font-display font-black tracking-[0.18em] text-neutral-950/[0.03] uppercase">
+          STUDIO
+        </div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[32rem] rounded-full border border-neutral-200/80" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[22rem] h-[22rem] rounded-full border border-dashed border-neutral-300/70" />
+        <div
+          className="absolute -top-24 -left-24 w-96 h-96 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(229,229,229,0.55) 0%, rgba(229,229,229,0) 70%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md space-y-6">
+        {/* Liquid Glass Login Card */}
+        <div className="bg-white/85 backdrop-blur-2xl rounded-3xl border border-neutral-200/90 ring-1 ring-white shadow-[0_24px_60px_rgba(0,0,0,0.07),inset_0_1px_1px_rgba(255,255,255,1)] p-7 sm:p-9 space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-neutral-950 text-white mx-auto flex items-center justify-center shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-neutral-950 text-white mx-auto flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.16)]">
               <Sparkles className="w-5 h-5" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-950 pt-1">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400 pt-1">
+              Portfolio Control Center
+            </p>
+            <h1 className="font-display text-2xl font-black tracking-tight text-neutral-950">
               Admin Studio
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500">
@@ -130,7 +149,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
             <button
               type="submit"
               disabled={isChecking}
-              className="w-full py-3.5 mt-2 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-sm font-semibold tracking-wide transition-all shadow-sm hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              className="w-full py-3.5 mt-2 bg-neutral-950 hover:bg-neutral-800 text-white rounded-full text-sm font-semibold tracking-wide transition-all shadow-[0_12px_28px_rgba(0,0,0,0.14)] hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               {isChecking ? 'Memverifikasi...' : 'Masuk ke Admin'}
             </button>

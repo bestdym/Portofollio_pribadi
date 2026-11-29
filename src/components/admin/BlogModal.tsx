@@ -182,29 +182,29 @@ export const BlogModal: React.FC<BlogModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-neutral-950/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div
-        className="relative bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-100 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-neutral-200 overflow-hidden my-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="px-6 py-5 border-b border-neutral-200/80 flex items-center justify-between bg-neutral-50/70">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-neutral-950 text-white flex items-center justify-center">
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="font-display text-lg font-bold text-neutral-950">
                 {blogToEdit ? 'Edit Tulisan Blog' : 'Tulis Blog Baru'}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500">
                 Bagikan pengalaman, cerita, atau tanya jawab lengkap dengan foto
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+            className="p-2 text-neutral-400 hover:text-neutral-950 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -215,7 +215,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({
           {/* Title & Slug */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
                 Judul Tulisan <span className="text-red-500">*</span>
               </label>
               <input
@@ -224,12 +224,12 @@ export const BlogModal: React.FC<BlogModalProps> = ({
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="Contoh: Pengalaman Pertama Rilis Aplikasi"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
                 URL Slug
               </label>
               <input
@@ -240,14 +240,14 @@ export const BlogModal: React.FC<BlogModalProps> = ({
                   setIsManualSlug(true);
                 }}
                 placeholder="pengalaman-pertama-rilis-aplikasi"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white font-mono text-xs"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-white font-mono text-xs"
               />
             </div>
           </div>
 
           {/* Excerpt */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
               Ringkasan Singkat (Opsional)
             </label>
             <input
@@ -255,17 +255,17 @@ export const BlogModal: React.FC<BlogModalProps> = ({
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
               placeholder="Ringkasan pendek yang tampil di kartu blog (otomatis diambil dari isi jika kosong)"
-              className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+              className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-white"
             />
           </div>
 
           {/* Content */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
               Isi Tulisan <span className="text-red-500">*</span>
             </label>
-            <div className="mb-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-600 text-xs flex items-start gap-2">
-              <Info className="w-4 h-4 shrink-0 mt-0.5 text-blue-500" />
+            <div className="mb-2 p-2.5 rounded-xl bg-neutral-50 border border-neutral-200/80 text-neutral-600 text-xs flex items-start gap-2">
+              <Info className="w-4 h-4 shrink-0 mt-0.5 text-neutral-700" />
               <span>
                 Bebas tulis pengalaman, cerita, atau tanya jawab. Jika ingin format Tanya Jawab, awali baris dengan <strong>Q:</strong> / <strong>Tanya:</strong> dan <strong>A:</strong> / <strong>Jawab:</strong>.
               </span>
@@ -276,14 +276,14 @@ export const BlogModal: React.FC<BlogModalProps> = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Tulis pengalaman, cerita, atau tanya jawab Anda di sini. Pisahkan paragraf dengan baris kosong..."
-              className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white resize-y"
+              className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-white resize-y"
             />
           </div>
 
           {/* Cover Photo */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
+            <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <ImageIcon className="w-3.5 h-3.5 text-neutral-500" />
               Foto Sampul (Opsional — URL atau Upload)
             </label>
             <div className="flex gap-2 items-center">
@@ -292,7 +292,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({
                 value={coverImage}
                 onChange={(e) => setCoverImage(e.target.value)}
                 placeholder="https://images.unsplash.com/... atau upload foto"
-                className="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                className="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-white"
               />
               <input
                 ref={coverFileInputRef}
@@ -304,14 +304,14 @@ export const BlogModal: React.FC<BlogModalProps> = ({
               <button
                 type="button"
                 onClick={() => coverFileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold rounded-xl transition-colors shrink-0 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Upload
               </button>
             </div>
             {coverImage && (
-              <div className="mt-2.5 relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 h-36">
+              <div className="mt-2.5 relative rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 h-36">
                 <img
                   src={coverImage}
                   alt="Preview sampul"
@@ -320,7 +320,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setCoverImage('')}
-                  className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/70 text-white hover:bg-red-600 transition-colors"
+                  className="absolute top-2 right-2 p-1.5 rounded-full bg-neutral-950/75 text-white hover:bg-red-600 transition-colors cursor-pointer"
                   title="Hapus foto sampul"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -331,8 +331,8 @@ export const BlogModal: React.FC<BlogModalProps> = ({
 
           {/* Gallery Photos */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <Images className="w-3.5 h-3.5 text-slate-500" />
+            <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <Images className="w-3.5 h-3.5 text-neutral-500" />
               Galeri Foto Tambahan (Opsional)
             </label>
             <div className="flex gap-2 mb-2.5">
@@ -347,12 +347,12 @@ export const BlogModal: React.FC<BlogModalProps> = ({
                   }
                 }}
                 placeholder="Tempel URL foto lalu klik + Tambah"
-                className="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                className="flex-1 px-3.5 py-2 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-white"
               />
               <button
                 type="button"
                 onClick={handleAddGalleryUrl}
-                className="inline-flex items-center gap-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold rounded-xl transition-colors shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Tambah
@@ -368,7 +368,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({
               <button
                 type="button"
                 onClick={() => galleryFileInputRef.current?.click()}
-                className="inline-flex items-center gap-1 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-xl transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-3 py-2 bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold rounded-xl transition-colors shrink-0 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Upload
@@ -380,7 +380,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({
                 {galleryImages.map((url, idx) => (
                   <div
                     key={idx}
-                    className="relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group"
+                    className="relative aspect-video rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100 group"
                   >
                     <img
                       src={url}
@@ -390,7 +390,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveGalleryImage(idx)}
-                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-slate-900/75 text-white hover:bg-red-600 transition-colors"
+                      className="absolute top-1.5 right-1.5 p-1 rounded-full bg-neutral-950/75 text-white hover:bg-red-600 transition-colors cursor-pointer"
                       title="Hapus foto"
                     >
                       <X className="w-3 h-3" />
@@ -402,35 +402,35 @@ export const BlogModal: React.FC<BlogModalProps> = ({
           </div>
 
           {/* Publish Option */}
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={published}
                 onChange={(e) => setPublished(e.target.checked)}
-                className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                className="w-4 h-4 accent-neutral-950 rounded border-neutral-300"
               />
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                <Eye className={`w-4 h-4 ${published ? 'text-emerald-500' : 'text-slate-400'}`} />
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-800">
+                <Eye className={`w-4 h-4 ${published ? 'text-emerald-600' : 'text-neutral-400'}`} />
                 Publikasikan langsung di halaman depan
               </span>
             </label>
           </div>
 
           {/* Footer Buttons */}
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-neutral-100 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
+              className="px-4 py-2.5 text-xs sm:text-sm font-medium text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full shadow-[0_10px_24px_rgba(0,0,0,0.14)] transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting
                 ? 'Menyimpan...'

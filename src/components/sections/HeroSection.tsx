@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   motion,
   useScroll,
@@ -9,6 +9,115 @@ import {
 import { ArrowDown } from 'lucide-react';
 import { siteProfile } from '../../config/siteProfile';
 import { SocialLinksBar } from '../SocialLinksBar';
+
+const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+';
+
+interface ScrambleWordProps {
+  text: string;
+  startDelayMs?: number;
+  durationMs?: number;
+  className?: string;
+  scramblingClassName?: string;
+  hoverColor?: string;
+  replayKey?: number;
+}
+
+function ScrambleWord({
+  text,
+  startDelayMs = 0,
+  durationMs = 950,
+  className = '',
+  scramblingClassName = 'text-neutral-400',
+  hoverColor,
+  replayKey = 0,
+}: ScrambleWordProps) {
+  const [displayChars, setDisplayChars] = useState<string[]>(() =>
+    text.split('').map((ch) =>
+      ch === ' '
+        ? ' '
+        : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)]
+    )
+  );
+  const [resolvedCount, setResolvedCount] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+    let lastScrambleTick = 0;
+    const startTime = performance.now();
+    const totalChars = text.length;
+
+    setResolvedCount(0);
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime;
+      const decodeElapsed = Math.max(0, elapsed - startDelayMs);
+      const progress = Math.min(1, decodeElapsed / durationMs);
+      // Smooth ease-out curve so letters lock in briskly at first and settle crisply
+      const eased = 1 - Math.pow(1 - progress, 1.4);
+      const locked = Math.floor(eased * totalChars);
+
+      if (locked >= totalChars) {
+        setDisplayChars(text.split(''));
+        setResolvedCount(totalChars);
+        return;
+      }
+
+      if (now - lastScrambleTick >= 36) {
+        lastScrambleTick = now;
+        setResolvedCount(locked);
+        setDisplayChars(
+          text.split('').map((targetChar, idx) => {
+            if (targetChar === ' ' || idx < locked) {
+              return targetChar;
+            }
+            return SCRAMBLE_CHARS[
+              Math.floor(Math.random() * SCRAMBLE_CHARS.length)
+            ];
+          })
+        );
+      }
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, [text, startDelayMs, durationMs, replayKey]);
+
+  return (
+    <span className={`inline-flex justify-center ${className}`}>
+      {text.split('').map((targetChar, i) => {
+        const isLocked = i < resolvedCount;
+        const shownChar = displayChars[i] ?? targetChar;
+
+        return (
+          <motion.span
+            key={`${text}-${i}`}
+            whileHover={{
+              y: -6,
+              scale: 1.04,
+              ...(hoverColor ? { color: hoverColor } : {}),
+            }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="relative inline-block will-change-transform cursor-default"
+          >
+            {/* Invisible target glyph preserves exact native kerning width (zero horizontal wobble) */}
+            <span aria-hidden="true" className="invisible">
+              {targetChar}
+            </span>
+            <span
+              className={`absolute inset-0 flex items-center justify-center transition-colors duration-150 ${
+                isLocked ? '' : scramblingClassName
+              }`}
+            >
+              {shownChar}
+            </span>
+          </motion.span>
+        );
+      })}
+    </span>
+  );
+}
 
 export default function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -63,6 +172,11 @@ export default function HeroSection() {
 
   const firstWord = 'SOFTWARE';
   const secondWord = 'DEVELOPER';
+  const [scrambleKey, setScrambleKey] = useState(0);
+
+  const replayScramble = useCallback(() => {
+    setScrambleKey((prev) => prev + 1);
+  }, []);
 
   return (
     <section
@@ -136,9 +250,10 @@ export default function HeroSection() {
           }}
         >
           <div className="mb-8">
-            {/* Animated Bold Display Headline (Silky smooth fall from top) */}
+            {/* Animated Bold Display Headline (Text Scramble decode on load, click to replay) */}
             <motion.h1
               style={{ y: headingY }}
+              onClick={replayScramble}
               aria-label="Software Developer"
               className="font-display font-black uppercase tracking-[-0.04em] leading-[0.94] mb-8 select-none"
             >
@@ -147,49 +262,21 @@ export default function HeroSection() {
                 style={{ x: lineOneX }}
                 className="block py-1"
               >
-                <span className="inline-flex justify-center text-5xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-neutral-950">
-                  {firstWord.split('').map((char, i) => {
-                    const startTilt = (i % 2 === 0 ? -1 : 1) * 4;
-                    const delay = 0.05 + i * 0.04;
-                    return (
-                      <motion.span
-                        key={`sw-${i}`}
-                        initial={{
-                          y: -130,
-                          opacity: 0,
-                          rotate: startTilt,
-                        }}
-                        animate={{
-                          y: 0,
-                          opacity: 1,
-                          rotate: 0,
-                          transition: {
-                            y: {
-                              duration: 0.95,
-                              delay,
-                              ease: [0.16, 1, 0.3, 1],
-                            },
-                            rotate: {
-                              duration: 0.95,
-                              delay,
-                              ease: [0.16, 1, 0.3, 1],
-                            },
-                            opacity: {
-                              duration: 0.65,
-                              delay,
-                              ease: 'easeOut',
-                            },
-                          },
-                        }}
-                        whileHover={{ y: -6, scale: 1.04 }}
-                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="inline-block will-change-transform cursor-default"
-                      >
-                        {char}
-                      </motion.span>
-                    );
-                  })}
-                </span>
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.35, ease: 'easeOut' }}
+                  className="inline-block"
+                >
+                  <ScrambleWord
+                    text={firstWord}
+                    startDelayMs={90}
+                    durationMs={900}
+                    replayKey={scrambleKey}
+                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-neutral-950"
+                    scramblingClassName="text-neutral-400"
+                  />
+                </motion.span>
               </motion.span>
 
               {/* Line 2: DEVELOPER */}
@@ -197,49 +284,22 @@ export default function HeroSection() {
                 style={{ x: lineTwoX }}
                 className="block py-1"
               >
-                <span className="inline-flex justify-center text-5xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-neutral-500">
-                  {secondWord.split('').map((char, i) => {
-                    const startTilt = (i % 2 === 0 ? 1 : -1) * 4;
-                    const delay = 0.28 + i * 0.038;
-                    return (
-                      <motion.span
-                        key={`dev-${i}`}
-                        initial={{
-                          y: -145,
-                          opacity: 0,
-                          rotate: startTilt,
-                        }}
-                        animate={{
-                          y: 0,
-                          opacity: 1,
-                          rotate: 0,
-                          transition: {
-                            y: {
-                              duration: 1.0,
-                              delay,
-                              ease: [0.16, 1, 0.3, 1],
-                            },
-                            rotate: {
-                              duration: 1.0,
-                              delay,
-                              ease: [0.16, 1, 0.3, 1],
-                            },
-                            opacity: {
-                              duration: 0.65,
-                              delay,
-                              ease: 'easeOut',
-                            },
-                          },
-                        }}
-                        whileHover={{ y: -6, scale: 1.04, color: '#0a0a0a' }}
-                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="inline-block will-change-transform cursor-default"
-                      >
-                        {char}
-                      </motion.span>
-                    );
-                  })}
-                </span>
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.35, delay: 0.12, ease: 'easeOut' }}
+                  className="inline-block"
+                >
+                  <ScrambleWord
+                    text={secondWord}
+                    startDelayMs={320}
+                    durationMs={1000}
+                    replayKey={scrambleKey}
+                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-neutral-500"
+                    scramblingClassName="text-neutral-300"
+                    hoverColor="#0a0a0a"
+                  />
+                </motion.span>
               </motion.span>
 
               {/* Minimalist animated accent rule */}

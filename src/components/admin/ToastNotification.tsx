@@ -19,30 +19,30 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({ toasts, on
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className={`pointer-events-auto p-4 rounded-xl shadow-lg border backdrop-blur-md flex items-start gap-3 ${
+            className={`pointer-events-auto p-4 rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.16)] border backdrop-blur-xl flex items-start gap-3 ${
               toast.type === 'success'
-                ? 'bg-emerald-900/90 text-white border-emerald-700/50 shadow-emerald-950/20'
+                ? 'bg-neutral-950/92 text-white border-neutral-800'
                 : toast.type === 'error'
-                ? 'bg-rose-900/90 text-white border-rose-700/50 shadow-rose-950/20'
-                : 'bg-slate-900/90 text-white border-slate-700/50 shadow-slate-950/20'
+                ? 'bg-red-950/92 text-white border-red-800/60'
+                : 'bg-neutral-900/92 text-white border-neutral-800'
             }`}
           >
             <div className="mt-0.5 shrink-0">
               {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
-              {toast.type === 'error' && <AlertCircle className="w-5 h-5 text-rose-400" />}
-              {toast.type === 'info' && <Info className="w-5 h-5 text-blue-400" />}
+              {toast.type === 'error' && <AlertCircle className="w-5 h-5 text-red-400" />}
+              {toast.type === 'info' && <Info className="w-5 h-5 text-neutral-300" />}
             </div>
 
             <div className="flex-1 min-w-0">
               <h4 className="text-sm font-semibold">{toast.title}</h4>
               {toast.message && (
-                <p className="text-xs text-slate-300 mt-0.5 line-clamp-2">{toast.message}</p>
+                <p className="text-xs text-neutral-300 mt-0.5 line-clamp-2">{toast.message}</p>
               )}
             </div>
 
             <button
               onClick={() => onDismiss(toast.id)}
-              className="text-slate-400 hover:text-white p-1 rounded-md transition-colors shrink-0"
+              className="text-neutral-400 hover:text-white p-1 rounded-full transition-colors shrink-0 cursor-pointer"
               aria-label="Tutup notifikasi"
             >
               <X className="w-4 h-4" />

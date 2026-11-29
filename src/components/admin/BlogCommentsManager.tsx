@@ -114,45 +114,45 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
       )}
 
       {/* Search & Filter Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+      <div className="bg-white/90 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border border-neutral-200/90 shadow-[0_6px_24px_rgba(0,0,0,0.03)] flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari pengirim, pertanyaan, atau judul blog..."
-            className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50/50 hover:bg-white transition-colors"
+            className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-full border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-neutral-50/70 hover:bg-white focus:bg-white transition-all"
           />
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/60 text-xs font-medium">
+        <div className="inline-flex p-1 rounded-full bg-neutral-100/90 border border-neutral-200/80 text-xs font-medium">
           <button
             onClick={() => setFilterMode('all')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
+            className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
               filterMode === 'all'
-                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-neutral-950 shadow-xs font-semibold'
+                : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
             Semua ({topLevelThreads.length})
           </button>
           <button
             onClick={() => setFilterMode('unanswered')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
+            className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
               filterMode === 'unanswered'
                 ? 'bg-white text-amber-700 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
             Belum Dibalas ({unansweredCount})
           </button>
           <button
             onClick={() => setFilterMode('answered')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
+            className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
               filterMode === 'answered'
                 ? 'bg-white text-emerald-700 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
             Sudah Dibalas
@@ -162,12 +162,12 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
 
       {/* Threads List */}
       {filteredThreads.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-12 text-center">
-          <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-slate-800">
+        <div className="bg-neutral-50/70 rounded-3xl border border-neutral-200/90 p-12 text-center">
+          <MessageSquare className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
+          <h3 className="text-base font-semibold text-neutral-900">
             {searchTerm ? 'Diskusi tidak ditemukan' : 'Belum ada pertanyaan atau komentar'}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+          <p className="text-xs sm:text-sm text-neutral-500 mt-1 max-w-sm mx-auto">
             Saat pengunjung bertanya atau berkomentar di tulisan blog kamu, semuanya akan muncul di sini untuk dibalas langsung.
           </p>
         </div>
@@ -183,21 +183,21 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
             return (
               <div
                 key={thread.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4"
+                className="bg-white rounded-3xl border border-neutral-200/90 shadow-[0_6px_24px_rgba(0,0,0,0.03)] p-5 sm:p-6 space-y-4"
               >
                 {/* Thread Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-100">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">
-                      <BookOpen className="w-3.5 h-3.5 text-slate-500" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 bg-neutral-100 px-3 py-1 rounded-full">
+                      <BookOpen className="w-3.5 h-3.5 text-neutral-500" />
                       {blogTitle}
                     </span>
                     {hasAdminReply ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                         <CheckCircle2 className="w-3 h-3" /> Sudah Dibalas
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                         <Clock className="w-3 h-3" /> Menunggu Balasan
                       </span>
                     )}
@@ -205,7 +205,7 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
 
                   <button
                     onClick={() => onDeleteComment(thread.id)}
-                    className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-red-600 transition-colors self-end sm:self-auto"
+                    className="inline-flex items-center gap-1 text-xs text-neutral-400 hover:text-red-600 transition-colors self-end sm:self-auto cursor-pointer"
                     title="Hapus pertanyaan ini"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Hapus
@@ -214,15 +214,15 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
 
                 {/* Visitor Question */}
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200">
+                  <div className="w-9 h-9 rounded-full bg-neutral-100 text-neutral-700 font-bold text-xs flex items-center justify-center shrink-0 border border-neutral-200">
                     {thread.author_name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-slate-900 text-sm">
+                      <span className="font-semibold text-neutral-950 text-sm">
                         {thread.author_name}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-neutral-400">
                         {new Date(thread.created_at).toLocaleString('id-ID', {
                           day: 'numeric',
                           month: 'short',
@@ -232,7 +232,7 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
                         })}
                       </span>
                     </div>
-                    <p className="text-sm text-slate-700 mt-1 leading-relaxed whitespace-pre-line">
+                    <p className="text-sm text-neutral-700 mt-1 leading-relaxed whitespace-pre-line">
                       {thread.content}
                     </p>
                   </div>
@@ -240,31 +240,31 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
 
                 {/* Existing Replies */}
                 {replies.length > 0 && (
-                  <div className="ml-4 sm:ml-10 pl-4 border-l-2 border-slate-200 space-y-2.5">
+                  <div className="ml-4 sm:ml-10 pl-4 border-l-2 border-neutral-200 space-y-2.5">
                     {replies.map((reply) => (
                       <div
                         key={reply.id}
-                        className={`p-3 rounded-xl flex items-start justify-between gap-3 ${
+                        className={`p-3.5 rounded-2xl flex items-start justify-between gap-3 ${
                           reply.is_admin
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-slate-50 border border-slate-200/80'
+                            ? 'bg-neutral-950 text-white'
+                            : 'bg-neutral-50 border border-neutral-200/80'
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
                               className={`text-xs font-bold ${
-                                reply.is_admin ? 'text-white' : 'text-slate-900'
+                                reply.is_admin ? 'text-white' : 'text-neutral-950'
                               }`}
                             >
                               {reply.author_name}
                             </span>
                             {reply.is_admin && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-slate-900 text-[10px] font-bold">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-neutral-950 text-[10px] font-bold">
                                 <ShieldCheck className="w-3 h-3" /> Penulis
                               </span>
                             )}
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[10px] text-neutral-400">
                               {new Date(reply.created_at).toLocaleString('id-ID', {
                                 day: 'numeric',
                                 month: 'short',
@@ -275,7 +275,7 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
                           </div>
                           <p
                             className={`text-xs sm:text-sm mt-1 leading-relaxed whitespace-pre-line ${
-                              reply.is_admin ? 'text-slate-200' : 'text-slate-700'
+                              reply.is_admin ? 'text-neutral-200' : 'text-neutral-700'
                             }`}
                           >
                             {reply.content}
@@ -283,10 +283,10 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
                         </div>
                         <button
                           onClick={() => onDeleteComment(reply.id)}
-                          className={`p-1 rounded-lg transition-colors shrink-0 ${
+                          className={`p-1 rounded-full transition-colors shrink-0 cursor-pointer ${
                             reply.is_admin
-                              ? 'text-slate-400 hover:text-red-400'
-                              : 'text-slate-400 hover:text-red-600'
+                              ? 'text-neutral-400 hover:text-red-400'
+                              : 'text-neutral-400 hover:text-red-600'
                           }`}
                           title="Hapus balasan"
                         >
@@ -309,12 +309,12 @@ export const BlogCommentsManager: React.FC<BlogCommentsManagerProps> = ({
                       setReplyDrafts((prev) => ({ ...prev, [thread.id]: e.target.value }))
                     }
                     placeholder={`Balas ${thread.author_name} sebagai Penulis...`}
-                    className="flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="flex-1 px-4 py-2.5 text-xs sm:text-sm rounded-full border border-neutral-200 bg-neutral-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900"
                   />
                   <button
                     type="submit"
                     disabled={sendingId === thread.id || !(replyDrafts[thread.id] || '').trim()}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold transition-colors disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     {sendingId === thread.id ? 'Mengirim...' : 'Balas sebagai Penulis'}
