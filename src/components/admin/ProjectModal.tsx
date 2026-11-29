@@ -1,7 +1,43 @@
-import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Image, Link2, Tag, Star, ArrowDown10 } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  X,
+  Sparkles,
+  Image as ImageIcon,
+  Upload,
+  Trash2,
+  Link2,
+  Tag,
+  Star,
+  ArrowDown10,
+} from 'lucide-react';
 import { GithubIcon } from './SocialIcons';
 import type { ProjectItem } from '../../types/admin';
+
+async function compressImageFile(file: File, maxWidth = 1200, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error('File bukan gambar yang valid'));
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(reader.result as string);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 interface ProjectModalProps {
   isOpen: boolean;
@@ -28,6 +64,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const [weight, setWeight] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isManualSlug, setIsManualSlug] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (projectToEdit) {
@@ -77,6 +115,35 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
   const handleRemoveTag = (tagToRemove: string) => {
     setTags(tags.filter((t) => t !== tagToRemove));
+  };
+
+  const processImageFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      alert('Silakan pilih file gambar (PNG, JPG, WebP, dll.)');
+      return;
+    }
+    try {
+      const dataUrl = await compressImageFile(file);
+      setThumbnailUrl(dataUrl);
+    } catch (err: any) {
+      alert(err.message || 'Gagal memproses gambar thumbnail');
+    }
+  };
+
+  const handleUploadThumbnail = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processImageFile(file);
+    e.target.value = '';
+  };
+
+  const handleDropFile = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      await processImageFile(file);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -188,31 +255,73 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             />
           </div>
 
-          {/* Thumbnail URL & Preview */}
+          {/* Upload Thumbnail Image (Click or Drag & Drop) */}
           <div>
             <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <Image className="w-3.5 h-3.5 text-neutral-500" />
-              URL Gambar Thumbnail
+              <ImageIcon className="w-3.5 h-3.5 text-neutral-500" />
+              Gambar Thumbnail (Opsional)
             </label>
-            <div className="flex gap-3 items-start">
-              <input
-                type="url"
-                value={thumbnailUrl}
-                onChange={(e) => setThumbnailUrl(e.target.value)}
-                placeholder="https://images.unsplash.com/... atau URL gambar"
-                className="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 bg-white"
-              />
-              {thumbnailUrl && (
-                <div className="w-14 h-11 rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100 shrink-0">
-                  <img
-                    src={thumbnailUrl}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                    onError={(e) => ((e.target as HTMLElement).style.display = 'none')}
-                  />
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleUploadThumbnail}
+              className="hidden"
+            />
+
+            {thumbnailUrl ? (
+              <div className="relative rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 h-44 group">
+                <img
+                  src={thumbnailUrl}
+                  alt="Preview thumbnail"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-neutral-950/0 group-hover:bg-neutral-950/35 transition-colors flex items-end justify-end p-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-neutral-950 text-xs font-semibold shadow-md transition-all cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Ganti Gambar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setThumbnailUrl('')}
+                    className="p-2 rounded-full bg-neutral-950/80 hover:bg-red-600 text-white shadow-md transition-colors cursor-pointer"
+                    title="Hapus gambar"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingFile(true);
+                }}
+                onDragLeave={() => setIsDraggingFile(false)}
+                onDrop={handleDropFile}
+                className={`rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer ${
+                  isDraggingFile
+                    ? 'border-neutral-950 bg-neutral-100/80'
+                    : 'border-neutral-200 hover:border-neutral-400 bg-neutral-50/70 hover:bg-neutral-50'
+                }`}
+              >
+                <div className="w-10 h-10 rounded-full bg-white border border-neutral-200 shadow-2xs flex items-center justify-center mx-auto mb-2.5 text-neutral-700">
+                  <Upload className="w-4 h-4" />
+                </div>
+                <p className="text-xs sm:text-sm font-semibold text-neutral-900">
+                  Klik untuk upload atau tarik gambar ke sini
+                </p>
+                <p className="text-[11px] text-neutral-400 mt-1">
+                  PNG, JPG, atau WebP — otomatis dikompresi agar ringan di database
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Tags */}
