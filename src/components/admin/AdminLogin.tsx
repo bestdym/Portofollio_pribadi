@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, User, Eye, EyeOff, ArrowLeft, Sparkles, AlertCircle } from 'lucide-react';
+import { saveAdminSession } from '../../utils/adminAuth';
 
 interface AdminLoginProps {
   onLoginSuccess: () => void;
@@ -28,11 +29,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
 
     setTimeout(() => {
       if (username.trim() === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-        try {
-          sessionStorage.setItem('portfolio_admin_auth', 'authenticated');
-        } catch {
-          // Ignore storage restrictions
-        }
+        saveAdminSession();
         onLoginSuccess();
       } else {
         setError('Username atau password salah.');

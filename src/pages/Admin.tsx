@@ -14,16 +14,17 @@ import { MessagesManager } from '../components/admin/MessagesManager';
 import { DatabaseManager } from '../components/admin/DatabaseManager';
 import { ToastNotification } from '../components/admin/ToastNotification';
 import { AdminLogin } from '../components/admin/AdminLogin';
+import {
+  getValidAdminSession,
+  isAdminSessionValid,
+  clearAdminSession,
+} from '../utils/adminAuth';
 import { Loader2 } from 'lucide-react';
 
 export default function Admin() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('portfolio_admin_auth') === 'authenticated';
-    } catch {
-      return false;
-    }
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    isAdminSessionValid()
+  );
   const [currentTab, setCurrentTab] = useState<AdminTab>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
@@ -143,17 +144,42 @@ export default function Admin() {
   };
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchData();
-    }
+    if (!isAuthenticated) return;
+
+    fetchData();
+
+    // Auto-logout right when the 24-hour session expires (even if tab stays open or returns from sleep)
+    const checkExpiry = () => {
+      const session = getValidAdminSession();
+      if (!session) {
+        setIsAuthenticated(false);
+      }
+    };
+
+    const session = getValidAdminSession();
+    const remainingMs = session ? Math.max(0, session.expiresAt - Date.now()) : 0;
+    const expiryTimer = window.setTimeout(checkExpiry, remainingMs + 500);
+    const intervalId = window.setInterval(checkExpiry, 60_000);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        checkExpiry();
+      }
+    };
+
+    window.addEventListener('focus', checkExpiry);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      window.clearTimeout(expiryTimer);
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', checkExpiry);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
   }, [isAuthenticated]);
 
   const handleLogout = () => {
-    try {
-      sessionStorage.removeItem('portfolio_admin_auth');
-    } catch {
-      // ignore
-    }
+    clearAdminSession();
     setIsAuthenticated(false);
   };
 
