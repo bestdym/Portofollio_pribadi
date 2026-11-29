@@ -11,14 +11,6 @@ function GitHubSvg({ className }: { className?: string }) {
   );
 }
 
-function WhatsAppSvg({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12.031 2C6.508 2 2.02 6.487 2.02 12.01c0 1.763.461 3.485 1.337 5.002L2 22l5.125-1.344a9.975 9.975 0 0 0 4.906 1.284h.004c5.522 0 10.01-4.487 10.01-10.01 0-2.674-1.041-5.188-2.931-7.079A9.946 9.946 0 0 0 12.031 2Zm5.822 14.236c-.246.693-1.434 1.325-1.984 1.406-.508.076-1.15.107-1.856-.117-.428-.136-.978-.318-1.683-.622-2.962-1.279-4.896-4.265-5.044-4.462-.147-.197-1.203-1.602-1.203-3.056 0-1.454.763-2.169 1.033-2.464.271-.295.591-.369.788-.369.197 0 .394.002.566.01.182.009.426-.069.666.509.246.591.837 2.044.911 2.192.074.148.123.32.025.517-.099.197-.148.32-.295.492-.148.172-.311.385-.443.517-.148.147-.302.307-.13.603.173.295.768 1.267 1.649 2.052 1.133 1.01 2.088 1.324 2.383 1.471.295.148.468.123.64-.074.172-.197.739-.862.936-1.157.197-.295.394-.246.665-.148.271.099 1.724.813 2.019.961.295.148.492.222.566.345.074.123.074.714-.172 1.407Z" />
-    </svg>
-  );
-}
-
 function InstagramSvg({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -40,19 +32,6 @@ const SOCIAL_ITEMS = [
     cardIconHover:
       'group-hover:bg-[#181717] group-hover:border-[#181717] group-hover:text-white',
     footerHover: 'hover:bg-[#181717] hover:border-[#181717] hover:text-white',
-  },
-  {
-    key: 'whatsapp',
-    ...siteProfile.socials.whatsapp,
-    icon: WhatsAppSvg,
-    external: true,
-    pillHover:
-      'hover:bg-[#25D366] hover:border-[#25D366] hover:text-white hover:shadow-[0_8px_20px_rgba(37,211,102,0.3)]',
-    cardHover:
-      'hover:border-[#25D366]/60 hover:shadow-[0_10px_24px_rgba(37,211,102,0.16)]',
-    cardIconHover:
-      'group-hover:bg-[#25D366] group-hover:border-[#25D366] group-hover:text-white',
-    footerHover: 'hover:bg-[#25D366] hover:border-[#25D366] hover:text-white',
   },
   {
     key: 'email',
@@ -90,7 +69,7 @@ export function SocialLinksBar({
 }) {
   if (variant === 'cards') {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
         {SOCIAL_ITEMS.map((item) => {
           const Icon = item.icon;
           return (

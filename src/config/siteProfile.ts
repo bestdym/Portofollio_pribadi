@@ -8,11 +8,6 @@ export const siteProfile = {
       handle: '@bestdym',
       url: 'https://github.com/bestdym',
     },
-    whatsapp: {
-      label: 'WhatsApp',
-      handle: '0812-2741-9667',
-      url: 'https://wa.me/6281227419667',
-    },
     email: {
       label: 'Email',
       handle: 'demznur@gmail.com',

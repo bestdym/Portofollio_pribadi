@@ -186,7 +186,13 @@ export default function HeroSection() {
       className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-16"
     >
       {/* Layer 1 & 2: Multi-Plane Monochrome Parallax Backdrop */}
-      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
+      <div
+        className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none"
+        style={{
+          maskImage: 'linear-gradient(to bottom, black 0%, black 82%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 82%, transparent 100%)',
+        }}
+      >
         {/* Far background editorial watermark */}
         <motion.div
           style={{ y: bgWatermarkY, scale: bgWatermarkScale }}

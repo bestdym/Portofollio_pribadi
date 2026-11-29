@@ -307,31 +307,37 @@ export function ParallaxSectionBackdrop({
     [0, 1],
     direction === 'left' ? ['26%', '-28%'] : ['-28%', '26%']
   );
-  const textY = useTransform(smooth, [0, 1], [170, -170]);
+  const textY = useTransform(smooth, [0, 1], [120, -120]);
   const textScale = useTransform(smooth, [0, 0.5, 1], [0.92, 1.03, 1.08]);
 
-  const orb1Y = useTransform(smooth, [0, 1], [-190, 210]);
+  const orb1Y = useTransform(smooth, [0, 1], [-110, 120]);
   const orb1X = useTransform(smooth, [0, 1], direction === 'left' ? [-50, 70] : [50, -70]);
-  const orb2Y = useTransform(smooth, [0, 1], [200, -180]);
+  const orb2Y = useTransform(smooth, [0, 1], [110, -110]);
 
-  const ringY = useTransform(smooth, [0, 1], [180, -210]);
+  const ringY = useTransform(smooth, [0, 1], [105, -115]);
   const ringRotate = useTransform(smooth, [0, 1], [0, direction === 'left' ? 150 : -150]);
 
-  const boxY = useTransform(smooth, [0, 1], [-160, 190]);
+  const boxY = useTransform(smooth, [0, 1], [-95, 110]);
   const boxRotate = useTransform(smooth, [0, 1], direction === 'left' ? [-28, 48] : [28, -48]);
 
-  const crossY = useTransform(smooth, [0, 1], [230, -230]);
+  const crossY = useTransform(smooth, [0, 1], [140, -140]);
 
   return (
     <div
       ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0"
+      style={{
+        maskImage:
+          'linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)',
+        WebkitMaskImage:
+          'linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)',
+      }}
     >
       {/* Plane 1 (Far): Wide-drifting editorial watermark */}
       <motion.div
         style={{ x: textX, y: textY, scale: textScale }}
-        className="absolute top-16 left-1/2 -translate-x-1/2 whitespace-nowrap text-[7rem] sm:text-[10rem] md:text-[13.5rem] font-black tracking-[0.18em] text-neutral-950/[0.048] uppercase will-change-transform"
+        className="absolute top-[22%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[7rem] sm:text-[10rem] md:text-[13.5rem] font-black tracking-[0.18em] text-neutral-950/[0.048] uppercase will-change-transform"
       >
         {label}
       </motion.div>
@@ -342,30 +348,30 @@ export function ParallaxSectionBackdrop({
           x: orb1X,
           y: orb1Y,
           background:
-            'radial-gradient(circle, rgba(212,212,212,0.58) 0%, rgba(212,212,212,0) 70%)',
+            'radial-gradient(circle, rgba(212,212,212,0.52) 0%, rgba(212,212,212,0) 70%)',
         }}
-        className={`absolute top-1/4 ${
+        className={`absolute top-[22%] ${
           direction === 'left' ? '-right-24' : '-left-24'
-        } w-[26rem] h-[26rem] rounded-full will-change-transform`}
+        } w-[24rem] h-[24rem] rounded-full will-change-transform`}
       />
 
       <motion.div
         style={{
           y: orb2Y,
           background:
-            'radial-gradient(circle, rgba(229,229,229,0.52) 0%, rgba(229,229,229,0) 70%)',
+            'radial-gradient(circle, rgba(229,229,229,0.48) 0%, rgba(229,229,229,0) 70%)',
         }}
-        className={`absolute bottom-10 ${
+        className={`absolute bottom-[20%] ${
           direction === 'left' ? '-left-20' : '-right-20'
-        } w-[22rem] h-[22rem] rounded-full will-change-transform`}
+        } w-[20rem] h-[20rem] rounded-full will-change-transform`}
       />
 
       {/* Plane 3 (Mid): Rotating architectural orbital ring with satellite dots */}
       <motion.div
         style={{ y: ringY, rotate: ringRotate }}
-        className={`absolute bottom-14 ${
+        className={`absolute bottom-[20%] ${
           direction === 'left' ? 'left-6 lg:left-12' : 'right-6 lg:right-12'
-        } w-52 h-52 rounded-full border border-dashed border-neutral-300/90 hidden md:block will-change-transform`}
+        } w-48 h-48 rounded-full border border-dashed border-neutral-300/90 hidden md:block will-change-transform`}
       >
         <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-neutral-400/80" />
         <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-neutral-800/40" />
@@ -374,7 +380,7 @@ export function ParallaxSectionBackdrop({
       {/* Plane 4 (Mid-Near): Counter-moving rotating wireframe square */}
       <motion.div
         style={{ y: boxY, rotate: boxRotate }}
-        className={`absolute top-28 ${
+        className={`absolute top-[34%] ${
           direction === 'left' ? 'right-10 lg:right-20' : 'left-10 lg:left-20'
         } w-20 h-20 rounded-2xl border border-neutral-300/80 hidden md:block will-change-transform`}
       />
