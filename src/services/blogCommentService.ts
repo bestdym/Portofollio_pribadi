@@ -130,3 +130,39 @@ export async function createBlogComment(payload: {
   writeLocalComments([...existing, fallbackItem]);
   return { comment: fallbackItem, source: 'local' };
 }
+
+/**
+ * Subscribe to live Supabase Realtime changes on blog_comments (INSERT / UPDATE / DELETE)
+ * Returns an unsubscribe cleanup function.
+ */
+export function subscribeToBlogComments(
+  onChange: () => void,
+  blogId?: string
+): () => void {
+  if (isPlaceholder) return () => {};
+  if (blogId && !isValidUuid(blogId)) return () => {};
+
+  const channelName = blogId
+    ? `blog_comments_${blogId}_${Math.random().toString(36).slice(2, 7)}`
+    : `blog_comments_all_${Math.random().toString(36).slice(2, 7)}`;
+
+  const channel = supabase
+    .channel(channelName)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'blog_comments',
+        ...(blogId ? { filter: `blog_id=eq.${blogId}` } : {}),
+      },
+      () => {
+        onChange();
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

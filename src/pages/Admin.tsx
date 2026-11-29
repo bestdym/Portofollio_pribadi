@@ -19,6 +19,7 @@ import {
   isAdminSessionValid,
   clearAdminSession,
 } from '../utils/adminAuth';
+import { subscribeToBlogComments } from '../services/blogCommentService';
 import { Loader2 } from 'lucide-react';
 
 export default function Admin() {
@@ -164,16 +165,48 @@ export default function Admin() {
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
         checkExpiry();
+        syncLiveComments();
       }
     };
 
-    window.addEventListener('focus', checkExpiry);
+    // Live sync blog comments in Admin (Realtime + 5s visible-tab polling) so no Refresh click is needed
+    const syncLiveComments = async () => {
+      try {
+        const { data: commentData, error: commentError } = await supabase
+          .from('blog_comments')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!commentError && commentData) {
+          setIsCommentsReady(true);
+          setBlogComments((prev) => {
+            const next = commentData as BlogCommentItem[];
+            const prevSig = prev.map((c) => c.id).join('|');
+            const nextSig = next.map((c) => c.id).join('|');
+            return prevSig === nextSig ? prev : next;
+          });
+        }
+      } catch {
+        // Ignore transient network errors during background sync
+      }
+    };
+
+    const unsubscribeComments = subscribeToBlogComments(syncLiveComments);
+    const commentsPollId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncLiveComments();
+      }
+    }, 5000);
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     return () => {
       window.clearTimeout(expiryTimer);
       window.clearInterval(intervalId);
-      window.removeEventListener('focus', checkExpiry);
+      window.clearInterval(commentsPollId);
+      unsubscribeComments();
+      window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, [isAuthenticated]);

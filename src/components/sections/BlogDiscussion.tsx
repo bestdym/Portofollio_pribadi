@@ -4,6 +4,7 @@ import type { BlogCommentItem } from '../../types/admin';
 import {
   fetchBlogComments,
   createBlogComment,
+  subscribeToBlogComments,
 } from '../../services/blogCommentService';
 import {
   MessageSquare,
@@ -57,20 +58,50 @@ export default function BlogDiscussion({
 
   useEffect(() => {
     let active = true;
-    const load = async () => {
-      setLoading(true);
+    const syncComments = async (initial = false) => {
+      if (initial) setLoading(true);
       const { comments: loaded } = await fetchBlogComments(blogId);
-      if (active) {
-        setComments(loaded);
-        setLoading(false);
-        onCommentCountChange?.(blogId, loaded.length);
+      if (!active) return;
+
+      setComments((prev) => {
+        const prevSig = prev.map((c) => c.id).join('|');
+        const nextSig = loaded.map((c) => c.id).join('|');
+        return prevSig === nextSig ? prev : loaded;
+      });
+      if (initial) setLoading(false);
+      onCommentCountChange?.(blogId, loaded.length);
+    };
+
+    syncComments(true);
+
+    // 1) Instant updates via Supabase Realtime
+    const unsubscribe = subscribeToBlogComments(() => {
+      syncComments(false);
+    }, blogId);
+
+    // 2) Lightweight live polling fallback (only when tab is visible) so it works even if Realtime publication isn't toggled on yet
+    const pollId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncComments(false);
+      }
+    }, 4000);
+
+    const onFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncComments(false);
       }
     };
-    load();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+
     return () => {
       active = false;
+      unsubscribe();
+      window.clearInterval(pollId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
     };
-  }, [blogId]);
+  }, [blogId, onCommentCountChange]);
 
   const rememberName = (name: string) => {
     try {
@@ -95,9 +126,12 @@ export default function BlogDiscussion({
         content: content.trim(),
         is_admin: false,
       });
-      const updated = [...comments, comment];
-      setComments(updated);
-      onCommentCountChange?.(blogId, updated.length);
+      setComments((prev) => {
+        if (prev.some((c) => c.id === comment.id)) return prev;
+        const next = [...prev, comment];
+        onCommentCountChange?.(blogId, next.length);
+        return next;
+      });
       setContent('');
     } finally {
       setSubmitting(false);
@@ -120,9 +154,12 @@ export default function BlogDiscussion({
         content: replyText.trim(),
         is_admin: false,
       });
-      const updated = [...comments, comment];
-      setComments(updated);
-      onCommentCountChange?.(blogId, updated.length);
+      setComments((prev) => {
+        if (prev.some((c) => c.id === comment.id)) return prev;
+        const next = [...prev, comment];
+        onCommentCountChange?.(blogId, next.length);
+        return next;
+      });
       setReplyText('');
       setReplyingToId(null);
     } finally {

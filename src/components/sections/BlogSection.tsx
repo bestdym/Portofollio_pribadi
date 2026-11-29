@@ -3,7 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import SkeletonCard from '../SkeletonCard';
 import BlogDiscussion from './BlogDiscussion';
 import type { BlogPost } from '../../hooks/usePortfolioData';
-import { fetchBlogCommentCounts } from '../../services/blogCommentService';
+import {
+  fetchBlogCommentCounts,
+  subscribeToBlogComments,
+} from '../../services/blogCommentService';
 import {
   ScrollReveal,
   Tilt3DCard,
@@ -317,7 +320,24 @@ export default function BlogSection({
 
   useEffect(() => {
     if (blogs.length === 0) return;
-    fetchBlogCommentCounts().then(setCommentCounts);
+
+    const refreshCounts = () => {
+      fetchBlogCommentCounts().then(setCommentCounts);
+    };
+
+    refreshCounts();
+    const unsubscribe = subscribeToBlogComments(refreshCounts);
+
+    const pollId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshCounts();
+      }
+    }, 15000);
+
+    return () => {
+      unsubscribe();
+      window.clearInterval(pollId);
+    };
   }, [blogs]);
 
   const handleCommentCountChange = useCallback((blogId: string, nextCount: number) => {
