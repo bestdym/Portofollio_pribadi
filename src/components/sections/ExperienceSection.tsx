@@ -228,7 +228,7 @@ export default function ExperienceSection() {
               type="button"
               onClick={rotatePrevYear}
               aria-label="Rotate to previous year"
-              className="absolute top-1 left-[96px] z-20 w-9 h-9 rounded-full overflow-hidden flex items-center justify-center bg-gradient-to-b from-white/85 via-neutral-100/60 to-neutral-200/45 hover:from-white hover:to-neutral-200/65 backdrop-blur-xl border border-white ring-1 ring-neutral-900/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.08),inset_0_1.5px_1px_rgba(255,255,255,1)] text-neutral-600 hover:text-neutral-950 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="absolute top-1 left-[96px] z-20 w-9 h-9 rounded-full flex items-center justify-center bg-white border border-neutral-200 text-neutral-600 hover:text-neutral-950 hover:border-neutral-400 hover:bg-neutral-50 active:scale-95 shadow-2xs transition-colors cursor-pointer"
             >
               <ChevronUp className="w-4 h-4" />
             </button>
@@ -345,7 +345,7 @@ export default function ExperienceSection() {
               type="button"
               onClick={rotateNextYear}
               aria-label="Rotate to next year"
-              className="absolute bottom-1 left-[96px] z-20 w-9 h-9 rounded-full overflow-hidden flex items-center justify-center bg-gradient-to-b from-white/85 via-neutral-100/60 to-neutral-200/45 hover:from-white hover:to-neutral-200/65 backdrop-blur-xl border border-white ring-1 ring-neutral-900/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.08),inset_0_1.5px_1px_rgba(255,255,255,1)] text-neutral-600 hover:text-neutral-950 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="absolute bottom-1 left-[96px] z-20 w-9 h-9 rounded-full flex items-center justify-center bg-white border border-neutral-200 text-neutral-600 hover:text-neutral-950 hover:border-neutral-400 hover:bg-neutral-50 active:scale-95 shadow-2xs transition-colors cursor-pointer"
             >
               <ChevronDown className="w-4 h-4" />
             </button>
@@ -371,14 +371,14 @@ export default function ExperienceSection() {
                 </p>
               </div>
 
-              {/* Liquid Glass Horizontal Scroll Buttons */}
+              {/* Horizontal Scroll Buttons */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => scrollCardsBy('left')}
                   disabled={!canScrollLeft}
                   aria-label="Scroll experiences left"
-                  className="relative overflow-hidden w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-b from-white/85 via-neutral-100/55 to-neutral-200/45 backdrop-blur-xl border border-white/90 ring-1 ring-neutral-900/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.07),inset_0_1.5px_1px_rgba(255,255,255,1)] text-neutral-700 hover:text-neutral-950 hover:scale-105 active:scale-95 disabled:opacity-35 disabled:hover:scale-100 transition-all cursor-pointer disabled:cursor-default"
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-white border border-neutral-200 text-neutral-700 hover:text-neutral-950 hover:border-neutral-400 hover:bg-neutral-50 active:scale-95 shadow-2xs disabled:opacity-35 disabled:hover:bg-white disabled:hover:border-neutral-200 disabled:hover:text-neutral-700 disabled:active:scale-100 transition-colors cursor-pointer disabled:cursor-default"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -387,7 +387,7 @@ export default function ExperienceSection() {
                   onClick={() => scrollCardsBy('right')}
                   disabled={!canScrollRight}
                   aria-label="Scroll experiences right"
-                  className="relative overflow-hidden w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-b from-white/85 via-neutral-100/55 to-neutral-200/45 backdrop-blur-xl border border-white/90 ring-1 ring-neutral-900/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.07),inset_0_1.5px_1px_rgba(255,255,255,1)] text-neutral-700 hover:text-neutral-950 hover:scale-105 active:scale-95 disabled:opacity-35 disabled:hover:scale-100 transition-all cursor-pointer disabled:cursor-default"
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-white border border-neutral-200 text-neutral-700 hover:text-neutral-950 hover:border-neutral-400 hover:bg-neutral-50 active:scale-95 shadow-2xs disabled:opacity-35 disabled:hover:bg-white disabled:hover:border-neutral-200 disabled:hover:text-neutral-700 disabled:active:scale-100 transition-colors cursor-pointer disabled:cursor-default"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

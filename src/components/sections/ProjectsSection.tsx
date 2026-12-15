@@ -192,7 +192,7 @@ export default function ProjectsSection({
                     type="button"
                     onClick={handlePrev}
                     aria-label="Previous project"
-                    className="relative overflow-hidden w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-b from-white/85 via-neutral-100/55 to-neutral-200/45 hover:from-white hover:to-neutral-200/65 backdrop-blur-xl border border-white/90 ring-1 ring-neutral-900/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.07),inset_0_1.5px_1px_rgba(255,255,255,1)] text-neutral-700 hover:text-neutral-950 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                    className="w-10 h-10 rounded-full flex items-center justify-center bg-white border border-neutral-200 text-neutral-700 hover:text-neutral-950 hover:border-neutral-400 hover:bg-neutral-50 active:scale-95 shadow-2xs transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -200,7 +200,7 @@ export default function ProjectsSection({
                     type="button"
                     onClick={handleNext}
                     aria-label="Next project"
-                    className="relative overflow-hidden w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-b from-white/85 via-neutral-100/55 to-neutral-200/45 hover:from-white hover:to-neutral-200/65 backdrop-blur-xl border border-white/90 ring-1 ring-neutral-900/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.07),inset_0_1.5px_1px_rgba(255,255,255,1)] text-neutral-700 hover:text-neutral-950 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                    className="w-10 h-10 rounded-full flex items-center justify-center bg-white border border-neutral-200 text-neutral-700 hover:text-neutral-950 hover:border-neutral-400 hover:bg-neutral-50 active:scale-95 shadow-2xs transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>

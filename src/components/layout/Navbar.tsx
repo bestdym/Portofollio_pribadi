@@ -359,7 +359,7 @@ export default function Navbar() {
             isDragging ? 'cursor-grabbing' : 'cursor-pointer'
           }`}
         >
-          {/* Floating macOS Liquid Glass Lens Droplet */}
+          {/* Floating macOS Liquid Glass Lens Droplet (appears only while hovering or dragging) */}
           <motion.div
             aria-hidden="true"
             style={{
@@ -367,13 +367,16 @@ export default function Navbar() {
               width: lensWidth,
               scaleX: liquidScaleX,
               scaleY: liquidScaleY,
-              opacity: lensReady ? 1 : 0,
             }}
+            animate={{
+              opacity: lensReady && isLiquidEngaged ? 1 : 0,
+            }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
             className="pointer-events-none absolute top-0 bottom-0 left-0 z-0 will-change-transform"
           >
             <motion.div
               animate={{
-                scale: isDragging ? 1.12 : isLiquidEngaged ? 1.04 : 1,
+                scale: isDragging ? 1.12 : isLiquidEngaged ? 1.02 : 0.94,
                 y: isDragging ? -1 : 0,
               }}
               transition={{ type: 'spring', stiffness: 420, damping: 26 }}
@@ -402,7 +405,7 @@ export default function Navbar() {
               {/* Live cursor-tracking specular glint inside the lens */}
               <motion.span
                 style={{ background: lensSpecularBg }}
-                animate={{ opacity: isLiquidEngaged ? 1 : 0.4 }}
+                animate={{ opacity: isLiquidEngaged ? 1 : 0 }}
                 transition={{ duration: 0.2 }}
                 className="absolute inset-0 rounded-full"
               />
@@ -411,7 +414,7 @@ export default function Navbar() {
 
           {/* Navigation Labels */}
           {NAV_ITEMS.map((item) => {
-            const isHighlighted = visualTargetSection === item.id;
+            const isHighlighted = isLiquidEngaged && visualTargetSection === item.id;
             const isCurrentActive = activeSection === item.id;
 
             return (
@@ -428,14 +431,23 @@ export default function Navbar() {
                 className={`relative z-10 px-4 lg:px-5 py-2 rounded-full transition-all duration-200 whitespace-nowrap select-none ${
                   isDragging ? 'cursor-grabbing' : 'cursor-pointer'
                 } ${
-                  isHighlighted
+                  isCurrentActive
+                    ? 'text-neutral-950 font-semibold'
+                    : isHighlighted
                     ? 'text-neutral-950 font-semibold scale-[1.03]'
-                    : isCurrentActive
-                    ? 'text-neutral-800 font-medium'
                     : 'text-neutral-500 hover:text-neutral-900'
                 }`}
               >
-                {item.label}
+                <span className="relative inline-block">
+                  {item.label}
+                  {isCurrentActive && (
+                    <motion.span
+                      layoutId="activeNavUnderline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-neutral-950"
+                    />
+                  )}
+                </span>
               </button>
             );
           })}
@@ -524,16 +536,18 @@ export default function Navbar() {
                         type="button"
                         onClick={() => scrollTo(item.id)}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm transition-all cursor-pointer ${
+                        className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm transition-colors cursor-pointer ${
                           isActive
-                            ? 'bg-gradient-to-b from-white/95 via-white/70 to-neutral-200/50 border border-white ring-1 ring-neutral-900/[0.08] shadow-[0_6px_16px_rgba(0,0,0,0.07),inset_0_1.5px_1px_rgba(255,255,255,1)] text-neutral-950 font-semibold'
+                            ? 'text-neutral-950 font-semibold'
                             : 'text-neutral-600 hover:text-neutral-950 hover:bg-white/60 font-medium'
                         }`}
                       >
-                        <span>{item.label}</span>
-                        {isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" />
-                        )}
+                        <span className="relative inline-block">
+                          {item.label}
+                          {isActive && (
+                            <span className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-neutral-950" />
+                          )}
+                        </span>
                       </button>
                     );
                   })}
