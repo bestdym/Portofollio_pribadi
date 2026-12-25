@@ -78,7 +78,7 @@ export function SocialLinksBar({
               href={item.url}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
-              className={`group flex items-center gap-3 p-3.5 rounded-2xl bg-neutral-50/80 hover:bg-white border border-neutral-200 shadow-[0_4px_16px_rgba(0,0,0,0.03)] transition-all duration-300 ${item.cardHover}`}
+              className={`group flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-neutral-200 shadow-[0_4px_16px_rgba(0,0,0,0.03)] transition-all duration-300 ${item.cardHover}`}
             >
               <div
                 className={`w-10 h-10 rounded-xl bg-white border border-neutral-200 text-neutral-700 flex items-center justify-center shrink-0 transition-all duration-300 ${item.cardIconHover}`}

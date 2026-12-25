@@ -14,6 +14,7 @@ import {
   ParallaxLayer,
   ParallaxSectionBackdrop,
 } from '../motion/ScrollMotion';
+import { PixelEdge } from '../motion/PixelEdge';
 import {
   Calendar,
   ArrowRight,
@@ -375,20 +376,18 @@ export default function BlogSection({
     : null;
 
   return (
-    <section id="blog" className="py-24 relative overflow-hidden">
+    <section id="blog" className="pt-32 pb-24 relative overflow-hidden bg-white">
+      <PixelEdge from="#E3EAFF" />
       <ParallaxSectionBackdrop label="JOURNAL" direction="left" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8">
         {/* Section Header */}
         <ParallaxLayer offsetY={-30} desktopOnly>
           <ScrollReveal variant="scale" className="text-center mb-16">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400 mb-2">
-              Journal &amp; Notes
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-neutral-950 mb-4 tracking-tight">
+            <h2 className="text-4xl md:text-5xl font-extrabold text-neutral-950 mb-4 tracking-tight">
               Blog
             </h2>
-            <p className="text-neutral-500 max-w-lg mx-auto text-sm md:text-base">
+            <p className="text-neutral-700 max-w-lg mx-auto text-sm md:text-base">
               Experiences, short stories, and open discussions on every post.
             </p>
           </ScrollReveal>
@@ -452,7 +451,7 @@ export default function BlogSection({
                         } ${
                           isDarkEditorial
                             ? 'bg-neutral-950 text-white border-neutral-800 shadow-[0_14px_38px_rgba(0,0,0,0.16)]'
-                            : 'bg-neutral-50/75 hover:bg-white text-neutral-950 border-neutral-200/90 hover:border-neutral-300 shadow-[0_6px_26px_rgba(0,0,0,0.04)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
+                            : 'bg-white text-neutral-950 border-neutral-200/90 hover:border-neutral-300 shadow-[0_6px_26px_rgba(0,0,0,0.04)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
                         }`}
                       >
                         {/* Optional Photo — only rendered when cover_image exists */}

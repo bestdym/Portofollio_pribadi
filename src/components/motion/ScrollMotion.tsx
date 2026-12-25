@@ -21,7 +21,7 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-neutral-950 via-neutral-600 to-neutral-300 origin-left z-[60] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-1 origin-left bg-pixel-blue z-[60] pointer-events-none"
     />
   );
 }
@@ -161,10 +161,12 @@ export function ScrollHorizontalTrack({
     restDelta: 0.001,
   });
 
+  // Di layar kecil geseran penuh akan mendorong isinya keluar layar
+  const reach = window.innerWidth < 768 ? Math.min(distance, 16) : distance;
   const x = useTransform(
     smoothProgress,
     [0, 1],
-    direction === 'left' ? [distance, -distance] : [-distance, distance]
+    direction === 'left' ? [reach, -reach] : [-reach, reach]
   );
 
   return (
@@ -276,19 +278,14 @@ export function ParallaxImage({
 interface ParallaxSectionBackdropProps {
   label: string;
   direction?: 'left' | 'right';
+  dark?: boolean;
 }
 
-/**
- * Pronounced 5-plane monochrome background parallax layer:
- * 1) Far drifting watermark typography
- * 2) Dual opposing soft radial orbs (60fps GPU-friendly, zero blur-3xl)
- * 3) Rotating orbital ring with satellite markers
- * 4) Counter-moving architectural wireframe box
- * 5) Fast near-plane floating crosshair markers
- */
+/** Latar section: tulisan besar yang bergeser saat digulir */
 export function ParallaxSectionBackdrop({
   label,
   direction = 'left',
+  dark = false,
 }: ParallaxSectionBackdropProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -302,97 +299,22 @@ export function ParallaxSectionBackdrop({
     restDelta: 0.001,
   });
 
-  const textX = useTransform(
-    smooth,
-    [0, 1],
-    direction === 'left' ? ['26%', '-28%'] : ['-28%', '26%']
-  );
-  const textY = useTransform(smooth, [0, 1], [120, -120]);
-  const textScale = useTransform(smooth, [0, 0.5, 1], [0.92, 1.03, 1.08]);
-
-  const orb1Y = useTransform(smooth, [0, 1], [-110, 120]);
-  const orb1X = useTransform(smooth, [0, 1], direction === 'left' ? [-50, 70] : [50, -70]);
-  const orb2Y = useTransform(smooth, [0, 1], [110, -110]);
-
-  const ringY = useTransform(smooth, [0, 1], [105, -115]);
-  const ringRotate = useTransform(smooth, [0, 1], [0, direction === 'left' ? 150 : -150]);
-
-  const boxY = useTransform(smooth, [0, 1], [-95, 110]);
-  const boxRotate = useTransform(smooth, [0, 1], direction === 'left' ? [-28, 48] : [28, -48]);
-
-  const crossY = useTransform(smooth, [0, 1], [140, -140]);
+  const left = direction === 'left';
+  const textX = useTransform(smooth, [0, 1], left ? ['26%', '-28%'] : ['-28%', '26%']);
 
   return (
     <div
       ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0"
-      style={{
-        maskImage:
-          'linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)',
-        WebkitMaskImage:
-          'linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)',
-      }}
     >
-      {/* Plane 1 (Far): Wide-drifting editorial watermark */}
       <motion.div
-        style={{ x: textX, y: textY, scale: textScale }}
-        className="absolute top-[22%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[7rem] sm:text-[10rem] md:text-[13.5rem] font-black tracking-[0.18em] text-neutral-950/[0.048] uppercase will-change-transform"
+        style={{ x: textX }}
+        className={`absolute top-[22%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[7rem] sm:text-[10rem] md:text-[13.5rem] font-black tracking-[0.1em] uppercase will-change-transform ${
+          dark ? 'text-white/[0.07]' : 'text-pixel-ink/[0.045]'
+        }`}
       >
         {label}
-      </motion.div>
-
-      {/* Plane 2 (Mid-Far): Dual opposing soft radial orbs */}
-      <motion.div
-        style={{
-          x: orb1X,
-          y: orb1Y,
-          background:
-            'radial-gradient(circle, rgba(212,212,212,0.52) 0%, rgba(212,212,212,0) 70%)',
-        }}
-        className={`absolute top-[22%] ${
-          direction === 'left' ? '-right-24' : '-left-24'
-        } w-[24rem] h-[24rem] rounded-full will-change-transform`}
-      />
-
-      <motion.div
-        style={{
-          y: orb2Y,
-          background:
-            'radial-gradient(circle, rgba(229,229,229,0.48) 0%, rgba(229,229,229,0) 70%)',
-        }}
-        className={`absolute bottom-[20%] ${
-          direction === 'left' ? '-left-20' : '-right-20'
-        } w-[20rem] h-[20rem] rounded-full will-change-transform`}
-      />
-
-      {/* Plane 3 (Mid): Rotating architectural orbital ring with satellite dots */}
-      <motion.div
-        style={{ y: ringY, rotate: ringRotate }}
-        className={`absolute bottom-[20%] ${
-          direction === 'left' ? 'left-6 lg:left-12' : 'right-6 lg:right-12'
-        } w-48 h-48 rounded-full border border-dashed border-neutral-300/90 hidden md:block will-change-transform`}
-      >
-        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-neutral-400/80" />
-        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-neutral-800/40" />
-      </motion.div>
-
-      {/* Plane 4 (Mid-Near): Counter-moving rotating wireframe square */}
-      <motion.div
-        style={{ y: boxY, rotate: boxRotate }}
-        className={`absolute top-[34%] ${
-          direction === 'left' ? 'right-10 lg:right-20' : 'left-10 lg:left-20'
-        } w-20 h-20 rounded-2xl border border-neutral-300/80 hidden md:block will-change-transform`}
-      />
-
-      {/* Plane 5 (Near): Fast vertical floating architectural crosshair */}
-      <motion.div
-        style={{ y: crossY }}
-        className={`absolute top-1/2 ${
-          direction === 'left' ? 'left-10' : 'right-10'
-        } text-neutral-300 text-2xl font-light hidden lg:block will-change-transform`}
-      >
-        +
       </motion.div>
     </div>
   );

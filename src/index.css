@@ -9,6 +9,11 @@
   --color-soft-primary: #171717;
   --color-soft-accent: #E5E5E5;
   --color-soft-text: #0A0A0A;
+  /* Warna halaman publik, sama dengan palet robot piksel */
+  --color-pixel-blue: #2B59FF;
+  --color-pixel-yellow: #FFC42E;
+  --color-pixel-ink: #14181F;
+  --color-tint-blue: #E3EAFF;
 }
 
 @layer base {
@@ -32,4 +37,28 @@
 @keyframes twinkle {
   0% { opacity: 0.12; transform: scale(0.85); }
   100% { opacity: 0.55; transform: scale(1.15); }
+}
+
+/* Melayang patah-patah seperti sprite, bukan geser halus */
+@keyframes pixel-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+@utility pixel-float {
+  animation: pixel-float 3.2s steps(4, jump-none) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Bingkai navbar dan balon robot: kotak dengan sudut berundak seperti piksel */
+@utility pixel-frame {
+  background: #fff;
+  margin: 4px;
+  box-shadow:
+    0 -4px 0 0 var(--color-pixel-ink),
+    0 4px 0 0 var(--color-pixel-ink),
+    -4px 0 0 0 var(--color-pixel-ink),
+    4px 0 0 0 var(--color-pixel-ink);
 }

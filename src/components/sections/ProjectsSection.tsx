@@ -8,6 +8,7 @@ import {
   ParallaxLayer,
   ParallaxSectionBackdrop,
 } from '../motion/ScrollMotion';
+import { PixelEdge } from '../motion/PixelEdge';
 import { ExternalLink, Code, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function ProjectsSection({
@@ -130,21 +131,19 @@ export default function ProjectsSection({
   };
 
   return (
-    <section id="projects" className="py-24 relative overflow-hidden">
-      <ParallaxSectionBackdrop label="WORKS" direction="right" />
+    <section id="projects" className="pt-32 pb-24 relative overflow-hidden bg-pixel-blue">
+      <PixelEdge from="#FFFFFF" />
+      <ParallaxSectionBackdrop label="WORKS" direction="right" dark />
 
       <div className="relative z-10 w-full">
         {/* Section Header */}
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <ParallaxLayer offsetY={-32} desktopOnly>
             <ScrollReveal variant="scale" className="text-center mb-12">
-              <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400 mb-2">
-                Selected Works
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-neutral-950 mb-4 tracking-tight">
+              <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
                 Featured Projects
               </h2>
-              <p className="text-neutral-500 max-w-lg mx-auto text-sm md:text-base">
+              <p className="text-white/90 max-w-lg mx-auto text-sm md:text-base">
                 Explore a selection of my recent work and personal projects.
               </p>
             </ScrollReveal>
@@ -173,16 +172,16 @@ export default function ProjectsSection({
             {/* Top Controls Bar (matching Experience section style) */}
             {projects.length > 1 && (
               <div className="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between gap-3 mb-2">
-                <div className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-500">
-                  <span className="font-display font-bold text-neutral-950">
+                <div className="flex items-center gap-2.5 text-xs sm:text-sm text-white/90">
+                  <span className="font-display font-bold text-white">
                     {String(activeIndex + 1).padStart(2, '0')}
-                    <span className="text-neutral-300 mx-1">/</span>
-                    <span className="text-neutral-400">
+                    <span className="text-white/70 mx-1">/</span>
+                    <span className="text-white/80">
                       {String(projects.length).padStart(2, '0')}
                     </span>
                   </span>
-                  <span className="hidden sm:inline text-neutral-300">•</span>
-                  <span className="hidden sm:inline truncate max-w-[260px] text-neutral-500">
+                  <span className="hidden sm:inline text-white/60">•</span>
+                  <span className="hidden sm:inline truncate max-w-[260px] text-white/90">
                     {projects[activeIndex]?.title}
                   </span>
                 </div>
@@ -217,7 +216,7 @@ export default function ProjectsSection({
                 onMouseMove={handleMouseMove}
                 onMouseUp={endDrag}
                 onMouseLeave={endDrag}
-                className={`flex items-stretch gap-5 sm:gap-6 lg:gap-7 overflow-x-auto overscroll-x-contain py-10 px-[calc(50%-145px)] sm:px-[calc(50%-175px)] lg:px-[calc(50%-195px)] select-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+                className={`flex items-stretch gap-5 sm:gap-6 lg:gap-7 overflow-x-auto overscroll-x-contain pt-10 pb-10 px-[calc(50%-145px)] sm:px-[calc(50%-175px)] lg:px-[calc(50%-195px)] select-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
                   isDragging ? 'cursor-grabbing' : 'cursor-grab'
                 }`}
                 style={{ perspective: 1200 }}
@@ -241,7 +240,7 @@ export default function ProjectsSection({
                     <motion.div
                       animate={{
                         scale: isActive ? 1.06 : 0.91,
-                        opacity: isActive ? 1 : 0.72,
+                        opacity: isActive ? 1 : 0.85,
                         y: isActive ? -8 : 8,
                         rotateY: isActive ? 0 : offset < 0 ? 5 : -5,
                       }}
@@ -251,7 +250,7 @@ export default function ProjectsSection({
                         damping: 26,
                       }}
                       style={{ transformStyle: 'preserve-3d' }}
-                      className={`h-full will-change-transform ${
+                      className={`relative h-full will-change-transform ${
                         !isActive ? 'cursor-pointer' : ''
                       }`}
                     >
@@ -262,8 +261,8 @@ export default function ProjectsSection({
                         <div
                           className={`h-full flex flex-col rounded-3xl overflow-hidden transition-all duration-300 border group ${
                             isActive
-                              ? 'bg-white border-neutral-300 shadow-[0_24px_56px_rgba(0,0,0,0.11)]'
-                              : 'bg-neutral-50/90 border-neutral-200/80 shadow-[0_6px_22px_rgba(0,0,0,0.04)] hover:opacity-95'
+                              ? 'bg-white border-transparent shadow-[0_24px_56px_rgba(0,0,0,0.28)]'
+                              : 'bg-white border-transparent shadow-[0_6px_22px_rgba(0,0,0,0.04)] hover:opacity-95'
                           }`}
                         >
                           {/* Thumbnail */}
@@ -358,8 +357,8 @@ export default function ProjectsSection({
                       aria-label={`View ${project.title}`}
                       className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                         isActive
-                          ? 'w-7 bg-neutral-950'
-                          : 'w-2 bg-neutral-300 hover:bg-neutral-500'
+                          ? 'w-7 bg-pixel-yellow'
+                          : 'w-2 bg-white/50 hover:bg-white'
                       }`}
                     />
                   );

@@ -9,6 +9,7 @@ import {
   ParallaxLayer,
   ParallaxSectionBackdrop,
 } from '../motion/ScrollMotion';
+import { PixelEdge } from '../motion/PixelEdge';
 import {
   Briefcase,
   Trophy,
@@ -147,20 +148,18 @@ export default function ExperienceSection() {
   };
 
   return (
-    <section id="experience" className="py-24 relative overflow-hidden">
+    <section id="experience" className="pt-32 pb-24 relative overflow-hidden bg-tint-blue">
+      <PixelEdge from="#FFFFFF" />
       <ParallaxSectionBackdrop label="EXPERIENCE" direction="right" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8">
         {/* Section Header with subtle upward parallax */}
         <ParallaxLayer offsetY={-28} desktopOnly>
           <ScrollReveal variant="scale" className="text-center mb-14">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400 mb-2">
-              Career &amp; Milestones
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-neutral-950 mb-4 tracking-tight">
+            <h2 className="text-4xl md:text-5xl font-extrabold text-neutral-950 mb-4 tracking-tight">
               Experience
             </h2>
-            <p className="text-neutral-500 max-w-lg mx-auto text-sm md:text-base">
+            <p className="text-neutral-700 max-w-lg mx-auto text-sm md:text-base">
               Rotate the year dial to explore my work history, awards, certifications, and key milestones.
             </p>
           </ScrollReveal>
@@ -247,7 +246,7 @@ export default function ExperienceSection() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
-                className="text-neutral-200"
+                className="text-pixel-blue"
               />
               {/* Inner dashed architectural arc */}
               <circle
@@ -258,14 +257,14 @@ export default function ExperienceSection() {
                 stroke="currentColor"
                 strokeWidth="1"
                 strokeDasharray="4 6"
-                className="text-neutral-300/80"
+                className="text-pixel-blue/45"
               />
               {/* Active focal notch indicator at 0 deg (rightmost apex of the curve) */}
               <circle
                 cx={10 + DIAL_RADIUS}
                 cy="160"
                 r="5"
-                className="fill-neutral-950"
+                className="fill-pixel-yellow"
               />
               <line
                 x1={10 + DIAL_RADIUS + 8}
@@ -318,7 +317,7 @@ export default function ExperienceSection() {
                         animate={{
                           rotate: activeYearIdx * STEP_ANGLE,
                           scale: isActive ? 1.15 : 0.88,
-                          opacity: isActive ? 1 : 0.52,
+                          opacity: isActive ? 1 : 0.8,
                         }}
                         whileHover={{ scale: isActive ? 1.18 : 0.98, opacity: 1 }}
                         transition={{
@@ -329,7 +328,7 @@ export default function ExperienceSection() {
                         className={`px-3.5 py-1.5 rounded-full font-display font-extrabold tracking-tight transition-colors cursor-pointer whitespace-nowrap ${
                           isActive
                             ? 'text-2xl text-neutral-950 bg-gradient-to-b from-white/95 via-neutral-100/80 to-neutral-200/55 backdrop-blur-xl border border-white ring-1 ring-neutral-900/[0.1] shadow-[0_8px_24px_rgba(0,0,0,0.09),inset_0_1.5px_1px_rgba(255,255,255,1)]'
-                            : 'text-base text-neutral-500 hover:text-neutral-900'
+                            : 'text-base text-neutral-700 hover:text-neutral-900'
                         }`}
                       >
                         {group.year}
@@ -366,7 +365,7 @@ export default function ExperienceSection() {
                     {currentGroup.items.length} milestones
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
+                <p className="text-xs sm:text-sm text-neutral-700 mt-0.5">
                   {currentGroup.subtitle}
                 </p>
               </div>
@@ -395,6 +394,7 @@ export default function ExperienceSection() {
             </div>
 
             {/* Horizontal Scrollable Cards Area (Animated per Year) */}
+            <div className="relative">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentGroup.year}
@@ -431,7 +431,7 @@ export default function ExperienceSection() {
                           delay: idx * 0.06,
                           ease: [0.22, 1, 0.36, 1],
                         }}
-                        className="snap-start shrink-0 w-[295px] sm:w-[345px] lg:w-[360px] flex flex-col bg-neutral-50/80 hover:bg-white rounded-3xl border border-neutral-200/90 hover:border-neutral-300 shadow-[0_6px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_38px_rgba(0,0,0,0.08)] p-6 transition-all duration-300"
+                        className="snap-start shrink-0 w-[295px] sm:w-[345px] lg:w-[360px] flex flex-col bg-white rounded-3xl border border-neutral-200/90 hover:border-neutral-300 shadow-[0_6px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_38px_rgba(0,0,0,0.08)] p-6 transition-all duration-300"
                       >
                         {/* Top Badge & Period */}
                         <div className="flex items-center justify-between gap-2 mb-4">
@@ -501,10 +501,11 @@ export default function ExperienceSection() {
                 </div>
               </motion.div>
             </AnimatePresence>
+            </div>
 
             {/* Subtle Horizontal Scroll Cue (matching sketch's "Scroll <--->") */}
             {(canScrollLeft || canScrollRight) && (
-              <div className="mt-3 flex items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-neutral-400">
+              <div className="mt-3 flex items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-neutral-700">
                 <ArrowLeftRight className="w-3.5 h-3.5" />
                 <span>Scroll horizontally for more</span>
               </div>

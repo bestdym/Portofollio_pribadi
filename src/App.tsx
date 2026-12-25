@@ -1,6 +1,5 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Navbar from './components/layout/Navbar';
 import HeroSection from './components/sections/HeroSection';
 import ExperienceSection from './components/sections/ExperienceSection';
 import BlogSection from './components/sections/BlogSection';
@@ -9,6 +8,7 @@ import AboutSkillsSection from './components/sections/AboutSkillsSection';
 import ContactSection from './components/sections/ContactSection';
 import { ScrollProgressBar } from './components/motion/ScrollMotion';
 import { SocialLinksBar } from './components/SocialLinksBar';
+import Robot from './components/Robot';
 import { usePortfolioData } from './hooks/usePortfolioData';
 import { siteProfile } from './config/siteProfile';
 import Admin from './pages/Admin';
@@ -17,9 +17,8 @@ function Home() {
   const { projects, blogs, loading, error } = usePortfolioData();
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950 font-sans selection:bg-neutral-900 selection:text-white overflow-x-clip">
+    <div className="min-h-screen bg-white text-neutral-950 font-sans selection:bg-pixel-blue selection:text-white overflow-x-clip">
       <ScrollProgressBar />
-      <Navbar />
 
       <main>
         {/* Error Boundary / Status sederhana */}
@@ -43,18 +42,20 @@ function Home() {
       </main>
 
       {/* Footer sederhana & rapi */}
-      <footer className="py-10 text-center text-neutral-500 border-t border-neutral-200/80 bg-white">
-        <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
-          <p className="text-neutral-600">
+      <footer className="relative pt-24 pb-10 text-center bg-pixel-ink">
+        <div data-robot-ledge className="relative max-w-5xl mx-auto px-4 pt-6 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+          <p className="text-neutral-300">
             © {new Date().getFullYear()} {siteProfile.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <SocialLinksBar variant="footer" />
-            <span className="text-neutral-300 hidden sm:inline">•</span>
+            <span className="text-neutral-600 hidden sm:inline">•</span>
             <p className="text-neutral-400 hidden sm:block">Built with React & Supabase</p>
           </div>
         </div>
       </footer>
+
+      <Robot projects={projects} />
     </div>
   );
 }
