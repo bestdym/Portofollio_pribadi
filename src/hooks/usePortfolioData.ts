@@ -7,7 +7,8 @@ export interface Project {
   title: string;
   slug: string;
   description: string;
-  thumbnail_url: string;
+  /** undefined = gambar masih diambil, null = memang tidak ada */
+  thumbnail_url?: string | null;
   tags: string[];
   demo_url: string;
   github_url: string;
@@ -22,6 +23,7 @@ export interface BlogPost {
   category: BlogCategory;
   excerpt: string;
   content: string;
+  /** undefined = gambar masih diambil, null = memang tidak ada */
   cover_image?: string | null;
   gallery_images?: string[] | null;
   published: boolean;
@@ -112,73 +114,116 @@ const dummyProjects: Project[] = [
   }
 ];
 
+const PROJECT_TEXT_COLUMNS =
+  'id, title, slug, description, tags, demo_url, github_url, featured, weight';
+const BLOG_TEXT_COLUMNS =
+  'id, title, slug, category, excerpt, content, published, created_at';
+
 export const usePortfolioData = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [blogsLoading, setBlogsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+    let cancelled = false;
 
-        // Jika belum setup Supabase, gunakan data dummy agar web tetap menarik
-        if (isPlaceholder) {
-          setTimeout(() => {
-            setProjects(dummyProjects);
-            setBlogs(dummyBlogs);
-            setLoading(false);
-          }, 800); // Simulasi network delay
-          return;
-        }
+    // Jika belum setup Supabase, gunakan data dummy agar web tetap menarik
+    if (isPlaceholder) {
+      const timer = window.setTimeout(() => {
+        setProjects(dummyProjects);
+        setBlogs(dummyBlogs);
+        setProjectsLoading(false);
+        setBlogsLoading(false);
+      }, 800); // Simulasi network delay
+      return () => window.clearTimeout(timer);
+    }
 
-        // Fetch projects ordered by Admin weight first, then newest (fallback ke dummyProjects jika gagal)
-        try {
-          const { data: projectsData, error: projectsError } = await supabase
-            .from('projects')
-            .select('*')
-            .order('weight', { ascending: true })
-            .order('created_at', { ascending: false });
-
-          if (!projectsError && projectsData) {
-            setProjects(projectsData as Project[]);
-          } else {
-            console.error('Error fetching projects:', projectsError);
-            setProjects(dummyProjects);
-          }
-        } catch (projErr) {
-          console.error('Projects fetch failed:', projErr);
-          setProjects(dummyProjects);
-        }
-
-        // Fetch blogs (fallback ke dummyBlogs jika tabel blogs belum dibuat / offline)
-        try {
-          const { data: blogsData, error: blogsError } = await supabase
-            .from('blogs')
-            .select('*')
-            .eq('published', true)
-            .order('created_at', { ascending: false });
-
-          if (!blogsError && blogsData) {
-            setBlogs(blogsData as BlogPost[]);
-          } else {
-            setBlogs(dummyBlogs);
-          }
-        } catch {
-          setBlogs(dummyBlogs);
-        }
-      } catch (err: any) {
-        console.error('Error fetching data:', err);
-        setError('Failed to load portfolio data.');
-      } finally {
-        if (!isPlaceholder) setLoading(false);
-      }
+    // Gambar tersimpan sebagai teks base64 di dalam tabel dan ukurannya ratusan
+    // kali lipat teksnya. Karena itu teks diambil dulu supaya kartu langsung
+    // tampil, lalu gambar tiap baris menyusul secara paralel.
+    const loadProjectImage = async (id: string) => {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('thumbnail_url')
+        .eq('id', id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) console.error('Error fetching project image:', error);
+      const thumbnail_url = data?.thumbnail_url ?? null;
+      setProjects((prev) => prev.map((p) => (p.id === id ? { ...p, thumbnail_url } : p)));
     };
 
-    fetchData();
+    const loadBlogImages = async (id: string) => {
+      const { data, error } = await supabase
+        .from('blogs')
+        .select('cover_image, gallery_images')
+        .eq('id', id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) console.error('Error fetching blog images:', error);
+      const images = {
+        cover_image: data?.cover_image ?? null,
+        gallery_images: data?.gallery_images ?? null,
+      };
+      setBlogs((prev) => prev.map((b) => (b.id === id ? { ...b, ...images } : b)));
+    };
+
+    const loadProjects = async () => {
+      // Urut menurut weight dari admin, lalu yang terbaru
+      const { data, error } = await supabase
+        .from('projects')
+        .select(PROJECT_TEXT_COLUMNS)
+        .order('weight', { ascending: true })
+        .order('created_at', { ascending: false });
+      if (cancelled) return;
+
+      if (error || !data) {
+        console.error('Error fetching projects:', error);
+        setProjects(dummyProjects);
+      } else {
+        setProjects(data as Project[]);
+        data.forEach((p) => void loadProjectImage(p.id));
+      }
+      setProjectsLoading(false);
+    };
+
+    const loadBlogs = async () => {
+      // Tata letak kartu bergantung pada ada tidaknya foto, jadi itu ditanyakan
+      // bersamaan dengan teksnya supaya kartu tidak berubah bentuk belakangan
+      const [posts, withCover] = await Promise.all([
+        supabase
+          .from('blogs')
+          .select(BLOG_TEXT_COLUMNS)
+          .eq('published', true)
+          .order('created_at', { ascending: false }),
+        supabase.from('blogs').select('id').eq('published', true).neq('cover_image', ''),
+      ]);
+      if (cancelled) return;
+
+      if (posts.error || !posts.data) {
+        console.error('Error fetching blogs:', posts.error);
+        setBlogs(dummyBlogs);
+      } else {
+        const coverIds = new Set(withCover.data?.map((b) => b.id));
+        setBlogs(
+          posts.data.map((b) => ({
+            ...b,
+            cover_image: coverIds.has(b.id) ? undefined : null,
+          })) as BlogPost[]
+        );
+        posts.data.forEach((b) => void loadBlogImages(b.id));
+      }
+      setBlogsLoading(false);
+    };
+
+    void loadProjects();
+    void loadBlogs();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  return { projects, blogs, loading, error };
+  return { projects, blogs, projectsLoading, blogsLoading };
 };

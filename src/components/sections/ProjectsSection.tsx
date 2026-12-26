@@ -140,7 +140,7 @@ export default function ProjectsSection({
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <ParallaxLayer offsetY={-32} desktopOnly>
             <ScrollReveal variant="scale" className="text-center mb-12">
-              <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
+              <h2 className="text-5xl md:text-6xl font-extrabold text-white mb-4 tracking-tight">
                 Featured Projects
               </h2>
               <p className="text-white/90 max-w-lg mx-auto text-sm md:text-base">
@@ -173,7 +173,7 @@ export default function ProjectsSection({
             {projects.length > 1 && (
               <div className="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between gap-3 mb-2">
                 <div className="flex items-center gap-2.5 text-xs sm:text-sm text-white/90">
-                  <span className="font-display font-bold text-white">
+                  <span className="font-bold text-white">
                     {String(activeIndex + 1).padStart(2, '0')}
                     <span className="text-white/70 mx-1">/</span>
                     <span className="text-white/80">
@@ -277,6 +277,8 @@ export default function ProjectsSection({
                                   (e.target as HTMLElement).style.display = 'none';
                                 }}
                               />
+                            ) : project.thumbnail_url === undefined ? (
+                              <div className="w-full h-full bg-tint-blue animate-pulse" />
                             ) : (
                               <div className="text-neutral-400 text-sm font-medium flex flex-col items-center gap-1">
                                 <Code className="w-6 h-6 text-neutral-300" />
@@ -303,7 +305,7 @@ export default function ProjectsSection({
 
                           {/* Body */}
                           <div className="p-6 flex flex-col flex-1">
-                            <h3 className="font-bold text-xl text-neutral-950 mb-2 leading-tight group-hover:text-neutral-700 transition-colors">
+                            <h3 className="font-extrabold text-[1.375rem] text-neutral-950 mb-2 leading-tight group-hover:text-neutral-700 transition-colors">
                               {project.title}
                             </h3>
                             <p className="text-sm text-neutral-600 line-clamp-3 mb-6 flex-1 leading-relaxed">

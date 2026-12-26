@@ -126,8 +126,8 @@ export default function HeroSection() {
   const bioY = useTransform(smoothProgress, [0, 1], [0, -95]);
   const ctaY = useTransform(smoothProgress, [0, 1], [0, -35]);
 
-  const firstWord = 'SOFTWARE';
-  const secondWord = 'DEVELOPER';
+  const firstWord = 'Software';
+  const secondWord = 'Developer';
   const [landKey, setLandKey] = useState(0);
 
   const replayLanding = useCallback(() => {
@@ -166,7 +166,7 @@ export default function HeroSection() {
               style={{ y: headingY }}
               onClick={replayLanding}
               aria-label="Software Developer"
-              className="font-display font-black uppercase tracking-[-0.04em] leading-[0.94] mb-8 select-none"
+              className="font-display font-black leading-[0.94] mb-8 select-none"
             >
               {/* Line 1: SOFTWARE */}
               <motion.span
@@ -179,12 +179,13 @@ export default function HeroSection() {
                   transition={{ duration: 0.35, ease: 'easeOut' }}
                   className="relative inline-block"
                 >
-                  <span data-robot-ledge className="absolute inset-x-0 top-[14%]" />
+                  {/* Bit berdiri di atas huruf "ware" yang tingginya rata */}
+                  <span data-robot-ledge className="absolute left-[46%] right-0 top-[31%]" />
                   <LandingWord
                     key={landKey}
                     text={firstWord}
                     delay={0.15}
-                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-neutral-950"
+                    className="text-6xl sm:text-8xl md:text-9xl lg:text-[8.5rem] text-neutral-950"
                   />
                 </motion.span>
               </motion.span>
@@ -204,7 +205,7 @@ export default function HeroSection() {
                     key={landKey}
                     text={secondWord}
                     delay={0.15 + firstWord.length * LETTER_GAP}
-                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-neutral-950"
+                    className="text-6xl sm:text-8xl md:text-9xl lg:text-[8.5rem] text-neutral-950"
                   />
                 </motion.span>
               </motion.span>

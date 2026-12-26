@@ -14,27 +14,20 @@ import { siteProfile } from './config/siteProfile';
 import Admin from './pages/Admin';
 
 function Home() {
-  const { projects, blogs, loading, error } = usePortfolioData();
+  const { projects, blogs, projectsLoading, blogsLoading } = usePortfolioData();
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950 font-sans selection:bg-pixel-blue selection:text-white overflow-x-clip">
+    <div className="site min-h-screen bg-white text-neutral-950 font-sans selection:bg-pixel-blue selection:text-white overflow-x-clip">
       <ScrollProgressBar />
 
       <main>
-        {/* Error Boundary / Status sederhana */}
-        {error && (
-          <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-neutral-50 text-neutral-800 px-6 py-3 rounded-full shadow-lg border border-neutral-200 text-sm">
-            {error}
-          </div>
-        )}
-
         <HeroSection />
 
         <ExperienceSection />
 
-        <BlogSection blogs={blogs} loading={loading} />
+        <BlogSection blogs={blogs} loading={blogsLoading} />
 
-        <ProjectsSection projects={projects} loading={loading} />
+        <ProjectsSection projects={projects} loading={projectsLoading} />
 
         <AboutSkillsSection />
 

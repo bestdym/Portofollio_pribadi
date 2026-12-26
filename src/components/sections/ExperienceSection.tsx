@@ -156,7 +156,7 @@ export default function ExperienceSection() {
         {/* Section Header with subtle upward parallax */}
         <ParallaxLayer offsetY={-28} desktopOnly>
           <ScrollReveal variant="scale" className="text-center mb-14">
-            <h2 className="text-4xl md:text-5xl font-extrabold text-neutral-950 mb-4 tracking-tight">
+            <h2 className="text-5xl md:text-6xl font-extrabold text-neutral-950 mb-4 tracking-tight">
               Experience
             </h2>
             <p className="text-neutral-700 max-w-lg mx-auto text-sm md:text-base">
@@ -325,7 +325,7 @@ export default function ExperienceSection() {
                           stiffness: 200,
                           damping: 22,
                         }}
-                        className={`px-3.5 py-1.5 rounded-full font-display font-extrabold tracking-tight transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`px-3.5 py-1.5 rounded-full font-sans font-extrabold tracking-tight transition-colors cursor-pointer whitespace-nowrap ${
                           isActive
                             ? 'text-2xl text-neutral-950 bg-gradient-to-b from-white/95 via-neutral-100/80 to-neutral-200/55 backdrop-blur-xl border border-white ring-1 ring-neutral-900/[0.1] shadow-[0_8px_24px_rgba(0,0,0,0.09),inset_0_1.5px_1px_rgba(255,255,255,1)]'
                             : 'text-base text-neutral-700 hover:text-neutral-900'
@@ -448,7 +448,7 @@ export default function ExperienceSection() {
                         </div>
 
                         {/* Role & Organization */}
-                        <h3 className="font-bold text-lg text-neutral-950 leading-snug mb-1">
+                        <h3 className="font-extrabold text-xl text-neutral-950 leading-snug mb-1">
                           {item.role}
                         </h3>
                         <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-xs font-medium text-neutral-500 mb-3.5">

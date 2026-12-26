@@ -26,6 +26,20 @@
   }
 }
 
+/* Huruf halaman publik. Admin tetap memakai huruf bawaannya. */
+.site {
+  --font-display: 'Fruktur', 'Nunito', system-ui, sans-serif;
+  --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+@layer base {
+  /* Fruktur rumit di ukuran kecil, jadi hanya untuk judul besar */
+  .site :is(h1, h2) {
+    font-family: var(--font-display);
+  }
+}
+
 @utility clay-card {
   background-color: var(--color-soft-surface);
   backdrop-filter: blur(12px);

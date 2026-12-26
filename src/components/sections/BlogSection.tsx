@@ -315,12 +315,15 @@ export default function BlogSection({
   blogs: BlogPost[];
   loading: boolean;
 }) {
-  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  // Simpan id saja: foto bisa baru datang setelah tulisan dibuka
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedPost = blogs.find((b) => b.id === selectedId) ?? null;
+  const hasBlogs = blogs.length > 0;
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    if (blogs.length === 0) return;
+    if (!hasBlogs) return;
 
     const refreshCounts = () => {
       fetchBlogCommentCounts().then(setCommentCounts);
@@ -339,7 +342,7 @@ export default function BlogSection({
       unsubscribe();
       window.clearInterval(pollId);
     };
-  }, [blogs]);
+  }, [hasBlogs]);
 
   const handleCommentCountChange = useCallback((blogId: string, nextCount: number) => {
     setCommentCounts((prev) =>
@@ -352,13 +355,13 @@ export default function BlogSection({
       if (e.key === 'Escape') {
         if (lightboxImage) {
           setLightboxImage(null);
-        } else if (selectedPost) {
-          setSelectedPost(null);
+        } else if (selectedId) {
+          setSelectedId(null);
         }
       }
     };
 
-    if (selectedPost || lightboxImage) {
+    if (selectedId || lightboxImage) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     } else {
@@ -369,7 +372,7 @@ export default function BlogSection({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedPost, lightboxImage]);
+  }, [selectedId, lightboxImage]);
 
   const parsedSelectedPost = selectedPost
     ? parseBlogContent(selectedPost.content)
@@ -384,7 +387,7 @@ export default function BlogSection({
         {/* Section Header */}
         <ParallaxLayer offsetY={-30} desktopOnly>
           <ScrollReveal variant="scale" className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-extrabold text-neutral-950 mb-4 tracking-tight">
+            <h2 className="text-5xl md:text-6xl font-extrabold text-neutral-950 mb-4 tracking-tight">
               Blog
             </h2>
             <p className="text-neutral-700 max-w-lg mx-auto text-sm md:text-base">
@@ -415,7 +418,8 @@ export default function BlogSection({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             {blogs.map((post, index) => {
-              const hasPhoto = Boolean(post.cover_image && post.cover_image.trim());
+              const photoLoading = post.cover_image === undefined;
+              const hasPhoto = photoLoading || Boolean(post.cover_image?.trim());
               const extraPhotosCount = post.gallery_images?.length || 0;
               const { qaItems } = parseBlogContent(post.content);
               const isInteractiveQA = qaItems.length > 0;
@@ -437,7 +441,7 @@ export default function BlogSection({
                     className="h-full"
                   >
                     <Tilt3DCard
-                      onClick={() => setSelectedPost(post)}
+                      onClick={() => setSelectedId(post.id)}
                       maxTilt={isInteractiveQA ? 3 : 5}
                       className="rounded-3xl cursor-pointer"
                     >
@@ -454,8 +458,8 @@ export default function BlogSection({
                             : 'bg-white text-neutral-950 border-neutral-200/90 hover:border-neutral-300 shadow-[0_6px_26px_rgba(0,0,0,0.04)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
                         }`}
                       >
-                        {/* Optional Photo — only rendered when cover_image exists */}
-                        {hasPhoto && post.cover_image && (
+                        {/* Optional Photo — only rendered when the post has one */}
+                        {hasPhoto && (
                           <div
                             className={`relative bg-neutral-100 overflow-hidden shrink-0 ${
                               layout.horizontal
@@ -463,11 +467,15 @@ export default function BlogSection({
                                 : 'h-52 w-full'
                             }`}
                           >
-                            <ParallaxImage
-                              src={post.cover_image}
-                              alt={post.title}
-                              strength={26}
-                            />
+                            {post.cover_image ? (
+                              <ParallaxImage
+                                src={post.cover_image}
+                                alt={post.title}
+                                strength={26}
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-tint-blue animate-pulse" />
+                            )}
 
                             {extraPhotosCount > 0 && (
                               <div className="absolute bottom-3 right-3 inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 bg-neutral-950/75 backdrop-blur-md text-white rounded-md">
@@ -616,7 +624,7 @@ export default function BlogSection({
       {/* Article Reader Modal */}
       {selectedPost && parsedSelectedPost && (
         <div
-          onClick={() => setSelectedPost(null)}
+          onClick={() => setSelectedId(null)}
           className="fixed inset-0 z-50 bg-neutral-950/65 backdrop-blur-xs overflow-y-auto flex items-start sm:items-center justify-center p-4 sm:p-6"
         >
           <div
@@ -635,7 +643,7 @@ export default function BlogSection({
               </div>
 
               <button
-                onClick={() => setSelectedPost(null)}
+                onClick={() => setSelectedId(null)}
                 className="p-2 text-neutral-400 hover:text-neutral-950 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer"
                 aria-label="Close article"
               >
@@ -645,7 +653,7 @@ export default function BlogSection({
 
             {/* Scrollable Article Content */}
             <div className="overflow-y-auto p-6 sm:p-8 space-y-6">
-              <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 leading-tight">
+              <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-neutral-950 leading-tight">
                 {selectedPost.title}
               </h2>
 

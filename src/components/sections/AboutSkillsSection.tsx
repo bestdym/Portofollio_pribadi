@@ -22,7 +22,7 @@ export default function AboutSkillsSection() {
         {/* Heading: Kecil -> Besar with upward parallax */}
         <ParallaxLayer offsetY={-28} desktopOnly>
           <ScrollReveal variant="scale" className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-extrabold text-neutral-950 mb-4 tracking-tight">
+            <h2 className="text-5xl md:text-6xl font-extrabold text-neutral-950 mb-4 tracking-tight">
               Tech Stack
             </h2>
             <p className="text-neutral-700 max-w-lg mx-auto text-sm md:text-base">

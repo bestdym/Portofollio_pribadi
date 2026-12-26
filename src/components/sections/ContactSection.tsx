@@ -46,7 +46,7 @@ export default function ContactSection() {
       <div className="relative z-10 max-w-3xl mx-auto px-6">
         <ParallaxLayer offsetY={-30} desktopOnly>
           <ScrollReveal variant="scale" className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
+            <h2 className="text-5xl md:text-6xl font-extrabold text-white mb-4 tracking-tight">
               Let&apos;s Connect
             </h2>
             <p className="text-neutral-300 max-w-lg mx-auto text-sm md:text-base">
