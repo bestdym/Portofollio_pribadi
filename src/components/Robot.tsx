@@ -29,6 +29,7 @@ const KEEP_AWAY = 120; // berhenti sebelum menutupi kursor
 const HOP_MS = 480;
 const READ_MS = 2000; // lama melihat section sampai dianggap sudah dibaca
 const SLEEP_MS = 25000;
+const INVITE_EVERY_MS = 10000; // jeda ajakan bertanya selama robot belum disentuh
 const LEDGE_MIN_TOP = 150;
 const BUBBLE_W = 232;
 const PANEL_W = 300;
@@ -49,6 +50,8 @@ interface Bubble {
   menu?: boolean;
   /** Pertanyaan yang sedang dijawab */
   question?: string;
+  /** Ajakan bertanya: balonnya bisa diklik untuk membuka menu */
+  invite?: boolean;
 }
 
 /** Menu dan jawaban tetap terbuka sampai ditutup pengunjung */
@@ -83,6 +86,8 @@ export default function Robot({ projects }: { projects: Project[] }) {
     quietUntil: 0,
     /** Dipanggil lewat tombol menu: robot berdiri di bawah tombol itu */
     summoned: false,
+    /** Sudah pernah diklik atau diangkat */
+    touched: false,
     /** Section yang sengaja dipilih pengunjung, jadi tidak perlu ditegur di sana */
     chosen: null as NavSection | null,
   });
@@ -166,8 +171,8 @@ export default function Robot({ projects }: { projects: Project[] }) {
     let since = performance.now();
 
     const hello = window.setTimeout(() => {
-      if (!live.current.muted && !live.current.bubble) say({ text: LINES.hello }, 7000);
-    }, 2500);
+      if (!live.current.muted && !live.current.bubble) say({ text: LINES.hello, invite: true }, 6000);
+    }, 2000);
 
     const tick = window.setInterval(() => {
       const middle = window.innerHeight / 2;
@@ -210,6 +215,33 @@ export default function Robot({ projects }: { projects: Project[] }) {
     };
   }, [say]);
 
+  // Mengajak bertanya setiap beberapa detik, berhenti setelah robot disentuh
+  useEffect(() => {
+    let quietSince = performance.now();
+    let next = 0;
+    const timer = window.setInterval(() => {
+      const { bubble: open, muted: silent, touched } = live.current;
+      const now = performance.now();
+      if (touched) {
+        window.clearInterval(timer);
+        return;
+      }
+      // Jangan menyela orang yang sedang mengetik atau membaca artikel
+      const occupied =
+        document.hidden ||
+        document.body.style.overflow === 'hidden' ||
+        document.activeElement?.matches('input, textarea');
+      if (open || silent || occupied) {
+        quietSince = now;
+        return;
+      }
+      if (now - quietSince < INVITE_EVERY_MS) return;
+      say({ text: LINES.invites[next % LINES.invites.length], invite: true }, 4500);
+      next += 1;
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [say]);
+
   // Gerak dan gambar
   useEffect(() => {
     const root = rootRef.current;
@@ -240,6 +272,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
       pointer.y = e.clientY;
       if (drag && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8 && !drag.moved) {
         drag.moved = true;
+        live.current.touched = true;
         say({ text: LINES.held });
       }
     };
@@ -432,6 +465,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
     say({ text: unread.length ? LINES.menu : LINES.menuDone, menu: true });
 
   const toggleMenu = (summon: boolean) => {
+    live.current.touched = true;
     if (panelOpen) {
       close();
       return;
@@ -491,13 +525,15 @@ export default function Robot({ projects }: { projects: Project[] }) {
             <motion.div
               key={bubble.text}
               data-bubble
-              role={panelOpen ? 'dialog' : 'status'}
+              // Ajakan berulang tidak dibacakan pembaca layar supaya tidak mengganggu
+              role={panelOpen ? 'dialog' : bubble.invite ? undefined : 'status'}
+              onClick={bubble.invite ? () => toggleMenu(false) : undefined}
               aria-label={panelOpen ? `${ROBOT_NAME} menu` : undefined}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
-              className="absolute w-max"
+              className={`absolute w-max ${bubble.invite ? 'cursor-pointer' : ''}`}
               style={{ bottom: 'var(--rise)', left: 'var(--shift)', x: '-50%' }}
             >
               <div

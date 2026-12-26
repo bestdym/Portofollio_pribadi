@@ -24,7 +24,14 @@ export const NAV_SECTIONS: { id: NavSection; label: string }[] = [
 ];
 
 export const LINES = {
-  hello: `Hi, I'm ${ROBOT_NAME}! Click me to chat, or pick me up.`,
+  hello: `Hi, I'm ${ROBOT_NAME}! Click me to ask about Dimas.`,
+  /** Bergantian muncul selama robot belum disentuh */
+  invites: [
+    'Got a question about Dimas? Click me!',
+    'Not sure where to start? Ask me.',
+    'I can show you around. Just click me.',
+    'You can pick me up too. Gently, please.',
+  ],
   skipped: (label: string) => `Wait, you haven't read ${label} yet!`,
   takeMe: 'Take me there',
   menu: 'Where do you want to go?',
