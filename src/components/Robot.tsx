@@ -380,12 +380,15 @@ export default function Robot({ projects }: { projects: Project[] }) {
             if (!reduceMotion) hop = { at: now, fromX: pos.x, fromY: pos.y };
           }
           const t = hop ? (now - hop.at) / HOP_MS : 1;
+          // Mendarat di atas pijakan, bukan di udara sebelahnya. Panggilan dari
+          // tombol menu: lompat langsung ke sana
+          const landX = hop && (state.summoned ? goal : clamp(hop.fromX, min, max));
+          const leaps = hop !== null && landX !== null && landX !== hop.fromX;
           if (hop && t < 1) {
-            // Panggilan dari tombol menu: lompat langsung ke sana
-            if (state.summoned) pos.x = hop.fromX + (goal - hop.fromX) * t;
+            if (leaps) pos.x = hop.fromX + (landX - hop.fromX) * t;
             pos.y = hop.fromY + (floor - hop.fromY) * t - Math.sin(t * Math.PI) * 70;
           } else {
-            if (hop && state.summoned) pos.x = goal;
+            if (leaps) pos.x = landX;
             hop = null;
             pos.y = floor;
           }

@@ -22,40 +22,18 @@ const HERO_ITEMS: { icon: IconName; size: number; depth: number; className: stri
   { icon: 'cursor', size: 6, depth: -1.6, className: 'top-[20%] right-[10%] hidden md:block' },
 ];
 
-const LETTER_GAP = 0.07; // jeda antarhuruf, detik
-
-/** Tiap huruf datang dari ukuran raksasa lalu mendarat di tempatnya, satu per satu. */
-function LandingWord({
-  text,
-  delay = 0,
-  className = '',
-}: {
-  text: string;
-  delay?: number;
-  className?: string;
-}) {
-  const reduceMotion = useReducedMotion();
+/** Satu baris judul; tiap huruf membesar sedikit saat disentuh kursor. */
+function HeadlineWord({ text }: { text: string }) {
   return (
-    <span className={`inline-flex justify-center ${className}`}>
+    <span className="inline-flex justify-center text-6xl sm:text-8xl md:text-9xl lg:text-[8.5rem] text-neutral-950">
       {[...text].map((letter, i) => (
         <motion.span
           key={i}
-          initial={reduceMotion ? false : { scale: 9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{
-            delay: delay + i * LETTER_GAP,
-            scale: { type: 'spring', stiffness: 210, damping: 21, delay: delay + i * LETTER_GAP },
-            opacity: { duration: 0.4, ease: 'easeIn', delay: delay + i * LETTER_GAP },
-          }}
-          className="relative inline-block"
+          whileHover={{ scale: 1.18 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+          className="inline-block cursor-default"
         >
-          <motion.span
-            whileHover={{ scale: 1.18 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-            className="inline-block cursor-default"
-          >
-            {letter}
-          </motion.span>
+          {letter}
         </motion.span>
       ))}
     </span>
@@ -116,18 +94,22 @@ export default function HeroSection() {
   // Layer 1 (Background): benda piksel
   const itemsY = useTransform(smoothProgress, [0, 1], [0, 220]);
 
-  // Layer 3 (Foreground Content): Clear staggered Z-depth speeds on scroll
-  const contentScale = useTransform(smoothProgress, [0, 1], [1, 0.86]);
-  const contentOpacity = useTransform(smoothProgress, [0, 0.88], [1, 0.05]);
+  // Saat digulir, judul membesar ke arah pengunjung lalu hilang. Posisinya ikut
+  // turun sebagian supaya membesar di tempat, bukan langsung terbawa ke atas.
+  const reduceMotion = useReducedMotion();
+  const headingScale = useTransform(smoothProgress, (v) =>
+    reduceMotion ? 1 : 1 + 7 * Math.min(1, v / 0.5) ** 2
+  );
+  const headingY = useTransform(smoothProgress, (v) =>
+    reduceMotion ? 0 : v * window.innerHeight * 0.65
+  );
+  const headingOpacity = useTransform(smoothProgress, [0, 0.2, 0.48], [1, 1, 0]);
+  const headingVisibility = useTransform(headingOpacity, (v) => (v <= 0.01 ? 'hidden' : 'visible'));
 
-  const headingY = useTransform(smoothProgress, [0, 1], [0, -155]);
-  const lineOneX = useTransform(smoothProgress, [0, 1], [0, -150]);
-  const lineTwoX = useTransform(smoothProgress, [0, 1], [0, 150]);
-  const bioY = useTransform(smoothProgress, [0, 1], [0, -95]);
-  const ctaY = useTransform(smoothProgress, [0, 1], [0, -35]);
+  // Isi di bawah judul memudar lebih dulu supaya tidak bertumpuk dengan huruf besar
+  const detailsOpacity = useTransform(smoothProgress, [0, 0.1], [1, 0]);
+  const detailsVisibility = useTransform(detailsOpacity, (v) => (v <= 0.01 ? 'hidden' : 'visible'));
 
-  const firstWord = 'Software';
-  const secondWord = 'Developer';
   const [landKey, setLandKey] = useState(0);
 
   const replayLanding = useCallback(() => {
@@ -154,70 +136,50 @@ export default function HeroSection() {
 
       {/* Layer 3: Staggered Foreground Hero Content */}
       <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
-        <motion.div
-          style={{
-            scale: contentScale,
-            opacity: contentOpacity,
-          }}
-        >
+        <div>
           <div className="mb-8">
-            {/* Animated Bold Display Headline (huruf mendarat saat dimuat, klik untuk mengulang) */}
+            {/* Animated Bold Display Headline (klik untuk mengulang animasi masuk) */}
             <motion.h1
-              style={{ y: headingY }}
+              style={{
+                y: headingY,
+                scale: headingScale,
+                opacity: headingOpacity,
+                visibility: headingVisibility,
+              }}
               onClick={replayLanding}
               aria-label="Software Developer"
               className="font-display font-black leading-[0.94] mb-8 select-none"
             >
-              {/* Line 1: SOFTWARE */}
+              {/* Kebalikan dari efek gulir: datang besar dan transparan, lalu mengecil dan jelas */}
               <motion.span
-                style={{ x: lineOneX }}
-                className="block py-1"
+                key={landKey}
+                initial={reduceMotion ? false : { scale: 8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{
+                  scale: { duration: 1.3, ease: [0.45, 0, 0.15, 1] },
+                  opacity: { duration: 1.1, ease: 'easeIn' },
+                }}
+                className="block"
               >
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                  className="relative inline-block"
-                >
-                  {/* Bit berdiri di atas huruf "ware" yang tingginya rata */}
-                  <span data-robot-ledge className="absolute left-[46%] right-0 top-[31%]" />
-                  <LandingWord
-                    key={landKey}
-                    text={firstWord}
-                    delay={0.15}
-                    className="text-6xl sm:text-8xl md:text-9xl lg:text-[8.5rem] text-neutral-950"
-                  />
-                </motion.span>
+                <span className="block py-1">
+                  <span className="relative inline-block">
+                    {/* Bit berdiri di atas huruf "ware" yang tingginya rata */}
+                    <span data-robot-ledge className="absolute left-[46%] right-0 top-[31%]" />
+                    <HeadlineWord text="Software" />
+                  </span>
+                </span>
+                <span className="block py-1">
+                  <HeadlineWord text="Developer" />
+                </span>
               </motion.span>
-
-              {/* Line 2: DEVELOPER */}
-              <motion.span
-                style={{ x: lineTwoX }}
-                className="block py-1"
-              >
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.35, delay: 0.12, ease: 'easeOut' }}
-                  className="inline-block"
-                >
-                  <LandingWord
-                    key={landKey}
-                    text={secondWord}
-                    delay={0.15 + firstWord.length * LETTER_GAP}
-                    className="text-6xl sm:text-8xl md:text-9xl lg:text-[8.5rem] text-neutral-950"
-                  />
-                </motion.span>
-              </motion.span>
-
             </motion.h1>
 
-            {/* Bio layer (outer: scroll parallax, inner: entrance — no y conflict!) */}
-            <motion.div style={{ y: bioY }}>
+            {/* Bio layer (outer: memudar saat digulir, inner: animasi masuk) */}
+            <motion.div style={{ opacity: detailsOpacity, visibility: detailsVisibility }}>
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.9, delay: 1, ease: [0.16, 1, 0.3, 1] }}
                 className="text-base sm:text-lg md:text-xl text-neutral-700 max-w-2xl mx-auto mb-7 leading-relaxed"
               >
                 {siteProfile.bio}
@@ -227,19 +189,19 @@ export default function HeroSection() {
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.9, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
                 className="mb-9"
               >
                 <SocialLinksBar variant="hero" />
               </motion.div>
             </motion.div>
 
-            {/* Buttons layer (outer: scroll parallax, inner: entrance — no y conflict!) */}
-            <motion.div style={{ y: ctaY }}>
+            {/* Buttons layer (outer: memudar saat digulir, inner: animasi masuk) */}
+            <motion.div style={{ opacity: detailsOpacity, visibility: detailsVisibility }}>
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.9, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
                 className="flex items-center justify-center gap-3 flex-wrap"
               >
                 <motion.button
@@ -265,7 +227,7 @@ export default function HeroSection() {
               </motion.div>
             </motion.div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Subtle Scroll Hint */}
