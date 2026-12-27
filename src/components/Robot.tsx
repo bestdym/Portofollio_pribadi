@@ -12,6 +12,7 @@ import {
 import { useActiveSection } from '../hooks/useActiveSection';
 import type { Project } from '../hooks/usePortfolioData';
 import Navbar from './layout/Navbar';
+import { createRooftopRun, findRoofs } from '../lib/rooftops';
 import {
   CHEER_MS,
   ROBOT_COLS,
@@ -61,7 +62,8 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 
 /**
  * Satu robot pemandu. Ia berjalan di tepi bawah layar mengikuti kursor, dan
- * naik ke elemen bertanda `data-robot-ledge` saat elemen itu terlihat.
+ * naik ke elemen bertanda `data-robot-ledge` saat elemen itu terlihat. Di atas
+ * deretan elemen `data-robot-roof` ia berlari dan melompat sendiri.
  */
 export default function Robot({ projects }: { projects: Project[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -252,7 +254,8 @@ export default function Robot({ projects }: { projects: Project[] }) {
 
     const half = (ROBOT_W * scale) / 2;
     const reach = (ROBOT_COLS * scale) / 2; // termasuk barang yang dibawa di kanan
-    const pointer = { x: -1, y: -1 };
+    const pointer = { x: -1, y: -1, movedAt: -Infinity };
+    const rooftops = createRooftopRun(scale);
     const pos = { x: window.innerWidth - reach, y: window.innerHeight };
     let goal = pos.x;
     let ledge: Element | null = null;
@@ -270,6 +273,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
       if (e.pointerType === 'touch' && !drag) return;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
+      pointer.movedAt = activeAt;
       if (drag && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8 && !drag.moved) {
         drag.moved = true;
         live.current.touched = true;
@@ -343,12 +347,39 @@ export default function Robot({ projects }: { projects: Project[] }) {
         min = max = vw - PANEL_W / 2 - SCREEN_GAP;
       }
 
+      // Atap: robot berlari di atasnya, kecuali sedang dipanggil atau diangkat
+      const roofs =
+        reduceMotion || state.summoned ? [] : findRoofs(half + 8, vw - reach, 90 + ROBOT_H, vh - 60);
+      let roofPose: RobotPose | null = null;
+
       let moving = false;
       const held = Boolean(drag?.moved);
       if (held) {
         pos.x = clamp(pointer.x, half, vw - half);
         pos.y = clamp(pointer.y + (ROBOT_H * scale) / 2, ROBOT_H * scale, vh);
+        rooftops.leave();
+      } else if (roofs.length && !falling) {
+        // Berhenti kalau kursor mendekat supaya mudah diklik
+        const near =
+          now - pointer.movedAt < 2500 &&
+          Math.hypot(pointer.x - pos.x, pointer.y - (pos.y - half)) < (state.bubble ? 190 : 110);
+        const stay = isPanel(state.bubble) || state.bubble?.goTo || drag || near;
+        // Sambil bicara ia berjalan pelan supaya balonnya terbaca
+        const pace = stay ? 0 : state.bubble ? 0.45 : 1;
+        roofPose = rooftops.step(roofs, pos, now, dt, pace);
+        hop = null;
+        ledge = null;
+        goal = pos.x;
       } else {
+        if (rooftops.leave()) {
+          ledge = target;
+          hop = { at: now, fromX: pos.x, fromY: pos.y };
+        }
+        // Dijatuhkan di atas atap
+        const under = falling
+          ? roofs.find((r) => pos.x > r.left && pos.x < r.right && pos.y <= r.top + 40)
+          : undefined;
+        if (under) floor = under.top;
         // Diam saat ada tombol di balon supaya bisa diklik
         const waiting = isPanel(state.bubble) || state.bubble?.goTo || drag;
         if (!waiting && !reduceMotion && pointer.x >= 0 && Math.abs(pointer.x - pos.x) > KEEP_AWAY) {
@@ -429,18 +460,20 @@ export default function Robot({ projects }: { projects: Project[] }) {
 
       let pose: RobotPose = 'stand';
       if (held) pose = 'held';
+      else if (roofPose) pose = roofPose;
       else if (moving || state.busy) pose = 'walk';
       else if (!state.bubble && (atFooter || now - activeAt > SLEEP_MS)) pose = 'sleep';
       else if (now - stillSince > 900) pose = ACTIVITY[section] ?? 'stand';
 
+      const running = pose === 'run' || pose === 'jump';
       const look = (d: number) => (pointer.x < 0 || Math.abs(d) < 40 ? 0 : Math.sign(d));
       drawRobot(ctx, {
         now: reduceMotion ? 1000 : now,
         pose,
         cheer: reduceMotion ? CHEER_MS : now - state.cheerAt,
         sad: state.sad,
-        lookX: look(pointer.x - pos.x),
-        lookY: Math.max(0, look(pointer.y - (pos.y - 10 * scale))),
+        lookX: running ? rooftops.direction() : look(pointer.x - pos.x),
+        lookY: running ? 0 : Math.max(0, look(pointer.y - (pos.y - 10 * scale))),
       });
     };
 

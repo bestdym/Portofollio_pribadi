@@ -53,19 +53,6 @@
   100% { opacity: 0.55; transform: scale(1.15); }
 }
 
-/* Melayang patah-patah seperti sprite, bukan geser halus */
-@keyframes pixel-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-15px); }
-}
-
-@utility pixel-float {
-  animation: pixel-float 3.2s steps(4, jump-none) infinite;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 /* Bingkai navbar dan balon robot: kotak dengan sudut berundak seperti piksel */
 @utility pixel-frame {
   background: #fff;

@@ -1,6 +1,6 @@
 import { ICONS, PIXEL_COLORS } from './pixelArt';
 
-export type RobotPose = 'stand' | 'walk' | 'held' | 'trophy' | 'type' | 'build' | 'juggle' | 'mail' | 'sleep';
+export type RobotPose = 'stand' | 'walk' | 'run' | 'jump' | 'held' | 'trophy' | 'type' | 'build' | 'juggle' | 'mail' | 'sleep';
 
 export type RobotEvent = 'busy' | 'sent' | 'failed';
 /** Beri tahu robot tentang kejadian di halaman, misalnya pesan terkirim. */
@@ -90,16 +90,21 @@ function drawBody(ctx: CanvasRenderingContext2D, frame: RobotFrame) {
     );
 
   ctx.clearRect(0, 0, ROBOT_COLS, ROBOT_ROWS);
-  const beat = Math.floor(now / 130);
+  const beat = Math.floor(now / (pose === 'run' ? 75 : 130));
   const cheering = cheer >= 0 && cheer < CHEER_MS && pose !== 'held';
   const hop = cheering ? (cheer % (CHEER_MS / 2)) / (CHEER_MS / 2) : 0;
   const x = (ROBOT_COLS - ROBOT_W) / 2;
   const floor = ROBOT_ROWS - Math.round(Math.sin(hop * Math.PI) * 7);
-  const walking = pose === 'walk';
+  const walking = pose === 'walk' || pose === 'run';
   const bob = pose === 'sleep' ? Math.floor(now / 900) % 2 : walking ? beat % 2 : 0;
   const top = floor - ROBOT_H + bob;
 
   const legs = (lx: number, i: number) => {
+    // Melompat: kaki terbuka dan terlipat
+    if (pose === 'jump') {
+      px('D', lx + (i ? 1 : -1), floor - 3, 2, 2);
+      return;
+    }
     const raised = walking && beat % 2 === i ? 1 : 0;
     const dangle = pose === 'held' ? (beat + i) % 2 : 0;
     px('D', lx, floor - 3 + bob, 2, 3 - bob - raised - dangle);
@@ -160,6 +165,14 @@ function drawBody(ctx: CanvasRenderingContext2D, frame: RobotFrame) {
       px('G', strike ? x + 16 : x + 12, strike ? top + 9 : top + 1, strike ? 3 : 5, strike ? 4 : 3);
       break;
     }
+    case 'run':
+      arm(true, beat % 2 === 0);
+      arm(false, beat % 2 === 1);
+      break;
+    case 'jump':
+      px('D', x - 1, top + 7, 2, 4);
+      px('D', x + 13, top + 7, 2, 4);
+      break;
     case 'juggle':
       arm(true, beat % 4 < 2);
       arm(false, beat % 4 >= 2);
