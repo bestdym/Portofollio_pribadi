@@ -57,6 +57,8 @@ const typeBulletClassMap: Record<ExperienceType, string> = {
 
 const STEP_ANGLE = 40; // degrees between each year along the curved arc
 const DIAL_RADIUS = 132; // px radius of the rotary dial
+const RUNG = 10; // lebar lintasan roda
+const RUNGS = 36;
 
 export default function ExperienceSection() {
   // Default to the latest year (2026) or middle year (2025) — starting on 2025 puts 2024 above & 2026 below, matching the sketch!
@@ -248,17 +250,41 @@ export default function ExperienceSection() {
                 strokeWidth="1.5"
                 className="text-pixel-blue"
               />
-              {/* Inner dashed architectural arc */}
+              {/* Roda hamster: jari-jari dan anak tangganya diputar oleh langkah robot */}
               <circle
+                data-robot-wheel
                 cx="10"
                 cy="160"
-                r={DIAL_RADIUS - 18}
+                r={DIAL_RADIUS - RUNG}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1"
-                strokeDasharray="4 6"
-                className="text-pixel-blue/45"
+                className="text-pixel-blue/50"
               />
+              <g transform="translate(10 160)" className="text-pixel-blue">
+                <g data-robot-wheel-spin stroke="currentColor">
+                  {Array.from({ length: RUNGS }, (_, i) => (
+                    <line
+                      key={i}
+                      x1={DIAL_RADIUS - RUNG}
+                      x2={DIAL_RADIUS}
+                      transform={`rotate(${(i * 360) / RUNGS})`}
+                      strokeWidth="2"
+                    />
+                  ))}
+                  {[0, 60, 120].map((deg) => (
+                    <line
+                      key={deg}
+                      x1={-(DIAL_RADIUS - RUNG)}
+                      x2={DIAL_RADIUS - RUNG}
+                      transform={`rotate(${deg})`}
+                      strokeWidth="1.5"
+                      strokeOpacity="0.22"
+                    />
+                  ))}
+                </g>
+                <circle r="6" fill="currentColor" />
+              </g>
               {/* Active focal notch indicator at 0 deg (rightmost apex of the curve) */}
               <circle
                 cx={10 + DIAL_RADIUS}

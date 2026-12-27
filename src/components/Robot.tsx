@@ -12,6 +12,7 @@ import {
 import { useActiveSection } from '../hooks/useActiveSection';
 import type { Project } from '../hooks/usePortfolioData';
 import Navbar from './layout/Navbar';
+import { createHamsterWheel, findWheel } from '../lib/hamsterWheel';
 import { createRooftopRun, findRoofs } from '../lib/rooftops';
 import {
   CHEER_MS,
@@ -63,7 +64,8 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 /**
  * Satu robot pemandu. Ia berjalan di tepi bawah layar mengikuti kursor, dan
  * naik ke elemen bertanda `data-robot-ledge` saat elemen itu terlihat. Di atas
- * deretan elemen `data-robot-roof` ia berlari dan melompat sendiri.
+ * deretan elemen `data-robot-roof` ia berlari dan melompat sendiri, dan di dalam
+ * `data-robot-wheel` ia berlari seperti hamster.
  */
 export default function Robot({ projects }: { projects: Project[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -256,6 +258,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
     const reach = (ROBOT_COLS * scale) / 2; // termasuk barang yang dibawa di kanan
     const pointer = { x: -1, y: -1, movedAt: -Infinity };
     const rooftops = createRooftopRun(scale);
+    const hamster = createHamsterWheel(scale);
     const pos = { x: window.innerWidth - reach, y: window.innerHeight };
     let goal = pos.x;
     let ledge: Element | null = null;
@@ -266,6 +269,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
     let stillSince = 0;
     let last = performance.now();
     let lastDraw = 0;
+    let carrying = false; // sedang membawa piala
     let frame = 0;
 
     const onMove = (e: PointerEvent) => {
@@ -350,7 +354,9 @@ export default function Robot({ projects }: { projects: Project[] }) {
       // Atap: robot berlari di atasnya, kecuali sedang dipanggil atau diangkat
       const roofs =
         reduceMotion || state.summoned ? [] : findRoofs(half + 8, vw - reach, 90 + ROBOT_H, vh - 60);
-      let roofPose: RobotPose | null = null;
+      const wheel =
+        reduceMotion || state.summoned || roofs.length ? null : findWheel(200, vh - 6);
+      let playPose: RobotPose | null = null;
 
       let moving = false;
       const held = Boolean(drag?.moved);
@@ -358,7 +364,8 @@ export default function Robot({ projects }: { projects: Project[] }) {
         pos.x = clamp(pointer.x, half, vw - half);
         pos.y = clamp(pointer.y + (ROBOT_H * scale) / 2, ROBOT_H * scale, vh);
         rooftops.leave();
-      } else if (roofs.length && !falling) {
+        hamster.leave(dt);
+      } else if ((roofs.length || wheel) && !falling) {
         // Berhenti kalau kursor mendekat supaya mudah diklik
         const near =
           now - pointer.movedAt < 2500 &&
@@ -366,12 +373,19 @@ export default function Robot({ projects }: { projects: Project[] }) {
         const stay = isPanel(state.bubble) || state.bubble?.goTo || drag || near;
         // Sambil bicara ia berjalan pelan supaya balonnya terbaca
         const pace = stay ? 0 : state.bubble ? 0.45 : 1;
-        roofPose = rooftops.step(roofs, pos, now, dt, pace);
+        if (wheel) {
+          rooftops.leave();
+          playPose = hamster.step(wheel, pos, now, dt, pace);
+        } else {
+          hamster.leave(dt);
+          playPose = rooftops.step(roofs, pos, now, dt, pace);
+        }
         hop = null;
         ledge = null;
         goal = pos.x;
       } else {
-        if (rooftops.leave()) {
+        const leftWheel = hamster.leave(dt);
+        if (rooftops.leave() || leftWheel) {
           ledge = target;
           hop = { at: now, fromX: pos.x, fromY: pos.y };
         }
@@ -427,6 +441,9 @@ export default function Robot({ projects }: { projects: Project[] }) {
       }
 
       root.style.transform = `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)`;
+      const tilt = `rotate(${hamster.tilt().toFixed(3)}rad)`;
+      canvas.style.transform = tilt;
+      button.style.transform = tilt;
       // Balon tetap di dalam layar. Saat berganti ucapan ada dua balon sesaat;
       // yang terakhir adalah yang baru.
       const bubbles = root.querySelectorAll<HTMLElement>('[data-bubble]');
@@ -437,7 +454,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
       root.style.setProperty('--shift', `${Math.round(shift)}px`);
 
       // Kalau di atas kepala tertutup tombol menu, balon pindah ke bawah kaki
-      let rise = ROBOT_H * scale + BUBBLE_GAP;
+      let rise = ROBOT_H * scale + BUBBLE_GAP + (carrying ? 3 * scale : 0);
       const nav = navRef.current?.getBoundingClientRect();
       const underNav = nav && pos.x + shift + boxHalf > nav.left;
       if (pos.y - rise - boxH < (underNav ? nav.bottom + 6 : 10)) {
@@ -460,10 +477,13 @@ export default function Robot({ projects }: { projects: Project[] }) {
 
       let pose: RobotPose = 'stand';
       if (held) pose = 'held';
-      else if (roofPose) pose = roofPose;
+      else if (playPose) pose = playPose;
       else if (moving || state.busy) pose = 'walk';
       else if (!state.bubble && (atFooter || now - activeAt > SLEEP_MS)) pose = 'sleep';
       else if (now - stillSince > 900) pose = ACTIVITY[section] ?? 'stand';
+
+      // Di Experience ia mengantar piala, juga selagi berlari di dalam roda
+      carrying = !held && pose !== 'sleep' && (wheel !== null || section === 'experience');
 
       const running = pose === 'run' || pose === 'jump';
       const look = (d: number) => (pointer.x < 0 || Math.abs(d) < 40 ? 0 : Math.sign(d));
@@ -472,7 +492,8 @@ export default function Robot({ projects }: { projects: Project[] }) {
         pose,
         cheer: reduceMotion ? CHEER_MS : now - state.cheerAt,
         sad: state.sad,
-        lookX: running ? rooftops.direction() : look(pointer.x - pos.x),
+        trophy: !carrying ? 0 : wheel && hamster.direction() < 0 ? -1 : 1,
+        lookX: running ? (wheel ? hamster : rooftops).direction() : look(pointer.x - pos.x),
         lookY: running ? 0 : Math.max(0, look(pointer.y - (pos.y - 10 * scale))),
       });
     };
@@ -539,7 +560,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
           width={ROBOT_COLS}
           height={ROBOT_ROWS}
           aria-hidden="true"
-          className="absolute bottom-0 max-w-none [image-rendering:pixelated]"
+          className="absolute bottom-0 max-w-none origin-bottom [image-rendering:pixelated]"
           style={{
             width: ROBOT_COLS * scale,
             height: ROBOT_ROWS * scale,
@@ -552,7 +573,7 @@ export default function Robot({ projects }: { projects: Project[] }) {
           onClick={() => toggleMenu(false)}
           aria-label={`Talk to ${ROBOT_NAME} the robot`}
           aria-expanded={panelOpen}
-          className="absolute bottom-0 pointer-events-auto touch-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-pixel-blue"
+          className="absolute bottom-0 origin-bottom pointer-events-auto touch-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-pixel-blue"
           style={{ width: ROBOT_W * scale, height: ROBOT_H * scale, left: (-ROBOT_W * scale) / 2 }}
         />
 

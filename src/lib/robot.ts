@@ -38,6 +38,8 @@ export interface RobotFrame {
   /** Arah pandang, masing-masing -1, 0, atau 1 */
   lookX: number;
   lookY: number;
+  /** Membawa piala: di tangan kanan (1), kiri (-1), atau tidak (0) */
+  trophy: -1 | 0 | 1;
 }
 
 /** Garis tepi putih, supaya robot biru tetap terlihat di atas section biru */
@@ -131,6 +133,16 @@ function drawBody(ctx: CanvasRenderingContext2D, frame: RobotFrame) {
 
   const arm = (left: boolean, up: boolean) =>
     px('D', left ? x + 1 : x + 11, up ? top + 8 : top + 10, 2, up ? 4 : 3);
+
+  if (frame.trophy) {
+    const right = frame.trophy > 0;
+    const lift = pose === 'run' || pose === 'walk' ? beat % 2 : Math.floor(now / 600) % 2;
+    px('D', right ? x + 13 : x - 1, top + 5, 2, 7);
+    sprite(ICONS.trophy, right ? x + 13 : x - 10, top - 4 - lift);
+    if (cheering || pose === 'held' || pose === 'jump') px('D', right ? x - 1 : x + 13, top + 7, 2, 4);
+    else arm(right, walking && beat % 2 === 0);
+    return;
+  }
 
   if (cheering || pose === 'held') {
     px('D', x - 1, top + 6 + (beat % 2), 2, 4);
