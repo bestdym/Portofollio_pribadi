@@ -181,17 +181,17 @@ export default function BlogDiscussion({
   }, {});
 
   return (
-    <div className="pt-7 border-t border-neutral-200/80 space-y-6">
+    <div className="pt-7 border-t-4 border-tint-blue space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-base font-bold text-neutral-950 flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-neutral-700" />
           Discussion &amp; Q&amp;A
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">
+          <span className="text-xs font-semibold px-2 py-0.5 bg-pixel-yellow text-pixel-ink">
             {comments.length}
           </span>
         </h4>
-        <span className="text-xs text-neutral-400 hidden sm:inline">
+        <span className="text-xs text-neutral-600 hidden sm:inline">
           Ask a question or leave a comment
         </span>
       </div>
@@ -199,7 +199,7 @@ export default function BlogDiscussion({
       {/* Main Question / Comment Form */}
       <form
         onSubmit={handleSubmitMain}
-        className="rounded-2xl bg-neutral-50 border border-neutral-200/90 p-4 space-y-3"
+        className="bg-tint-blue p-4 space-y-3"
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <input
@@ -207,7 +207,7 @@ export default function BlogDiscussion({
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
             placeholder="Your name"
-            className="px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder:text-neutral-400 text-xs sm:text-sm focus:outline-none focus:border-neutral-900 transition-colors"
+            className="px-3.5 py-2.5 border-2 border-pixel-ink bg-white text-neutral-900 placeholder:text-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-pixel-blue transition-colors"
           />
           <input
             type="text"
@@ -215,17 +215,17 @@ export default function BlogDiscussion({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Write your question or comment here..."
-            className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder:text-neutral-400 text-xs sm:text-sm focus:outline-none focus:border-neutral-900 transition-colors"
+            className="sm:col-span-2 px-3.5 py-2.5 border-2 border-pixel-ink bg-white text-neutral-900 placeholder:text-neutral-500 text-xs sm:text-sm focus:outline-none focus:border-pixel-blue transition-colors"
           />
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] text-neutral-400">
+          <span className="text-[11px] text-neutral-600">
             Your message appears right away and I can reply directly here.
           </span>
           <button
             type="submit"
             disabled={submitting || !content.trim()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-pixel-blue hover:bg-[#1A3BC2] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shrink-0"
           >
             {submitting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -239,16 +239,16 @@ export default function BlogDiscussion({
 
       {/* Comments / Q&A Thread List */}
       {loading ? (
-        <div className="py-8 flex items-center justify-center gap-2 text-xs text-neutral-400">
+        <div className="py-8 flex items-center justify-center gap-2 text-xs text-neutral-600">
           <Loader2 className="w-4 h-4 animate-spin" />
           Loading discussion...
         </div>
       ) : topLevel.length === 0 ? (
-        <div className="py-8 text-center rounded-2xl border border-dashed border-neutral-200 bg-neutral-50/50">
+        <div className="py-8 text-center bg-tint-blue">
           <p className="text-sm font-medium text-neutral-600">
             No questions or comments yet.
           </p>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-xs text-neutral-600 mt-1">
             Be the first to ask a question or start a discussion on this post!
           </p>
         </div>
@@ -261,15 +261,15 @@ export default function BlogDiscussion({
             return (
               <div
                 key={comment.id}
-                className="rounded-2xl border border-neutral-200/80 bg-white p-4 space-y-3"
+                className="border-2 border-pixel-ink bg-white p-4 space-y-3"
               >
                 {/* Parent Comment */}
                 <div className="flex items-start gap-3">
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                    className={`w-8 h-8 flex items-center justify-center text-xs font-bold shrink-0 ${
                       comment.is_admin
-                        ? 'bg-neutral-950 text-white'
-                        : 'bg-neutral-100 text-neutral-700 border border-neutral-200'
+                        ? 'bg-pixel-ink text-white'
+                        : 'bg-pixel-yellow text-pixel-ink'
                     }`}
                   >
                     {comment.author_name.charAt(0).toUpperCase()}
@@ -281,12 +281,12 @@ export default function BlogDiscussion({
                         {comment.author_name}
                       </span>
                       {comment.is_admin && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-950 text-white text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-pixel-ink text-white text-[10px] font-semibold">
                           <ShieldCheck className="w-3 h-3" />
                           Author
                         </span>
                       )}
-                      <span className="text-[11px] text-neutral-400">
+                      <span className="text-[11px] text-neutral-600">
                         {formatDateTime(comment.created_at)}
                       </span>
                     </div>
@@ -311,14 +311,14 @@ export default function BlogDiscussion({
 
                 {/* Nested Replies */}
                 {replies.length > 0 && (
-                  <div className="ml-4 sm:ml-8 pl-4 border-l-2 border-neutral-200 space-y-3 pt-1">
+                  <div className="ml-4 sm:ml-8 pl-4 border-l-4 border-tint-blue space-y-3 pt-1">
                     {replies.map((reply) => (
                       <div
                         key={reply.id}
-                        className={`rounded-xl p-3 ${
+                        className={`p-3 ${
                           reply.is_admin
-                            ? 'bg-neutral-950 text-white'
-                            : 'bg-neutral-50 border border-neutral-200/70'
+                            ? 'bg-pixel-ink text-white'
+                            : 'bg-tint-blue'
                         }`}
                       >
                         <div className="flex items-center flex-wrap gap-2">
@@ -330,12 +330,12 @@ export default function BlogDiscussion({
                             {reply.author_name}
                           </span>
                           {reply.is_admin && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-neutral-950 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white text-neutral-950 text-[10px] font-bold">
                               <ShieldCheck className="w-3 h-3" />
                               Author
                             </span>
                           )}
-                          <span className="text-[10px] text-neutral-400">
+                          <span className={`text-[11px] ${reply.is_admin ? 'text-neutral-300' : 'text-neutral-600'}`}>
                             {formatDateTime(reply.created_at)}
                           </span>
                         </div>
@@ -360,7 +360,7 @@ export default function BlogDiscussion({
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.2 }}
                       onSubmit={(e) => handleSubmitReply(e, comment.id)}
-                      className="overflow-hidden ml-4 sm:ml-8 pl-4 border-l-2 border-neutral-300"
+                      className="overflow-hidden ml-4 sm:ml-8 pl-4 border-l-4 border-tint-blue"
                     >
                       <div className="pt-1 flex flex-col sm:flex-row gap-2">
                         {!authorName && (
@@ -369,7 +369,7 @@ export default function BlogDiscussion({
                             value={authorName}
                             onChange={(e) => setAuthorName(e.target.value)}
                             placeholder="Name"
-                            className="sm:w-32 px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 text-xs focus:outline-none focus:border-neutral-900 focus:bg-white"
+                            className="sm:w-32 px-3 py-2 border-2 border-pixel-ink bg-white text-xs focus:outline-none focus:border-pixel-blue focus:bg-white"
                           />
                         )}
                         <input
@@ -379,12 +379,12 @@ export default function BlogDiscussion({
                           value={replyText}
                           onChange={(e) => setReplyText(e.target.value)}
                           placeholder={`Reply to ${comment.author_name}...`}
-                          className="flex-1 px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 text-xs focus:outline-none focus:border-neutral-900 focus:bg-white"
+                          className="flex-1 px-3 py-2 border-2 border-pixel-ink bg-white text-xs focus:outline-none focus:border-pixel-blue focus:bg-white"
                         />
                         <button
                           type="submit"
                           disabled={replySubmitting || !replyText.trim()}
-                          className="px-3.5 py-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+                          className="px-3.5 py-2 bg-pixel-blue hover:bg-[#1A3BC2] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shrink-0"
                         >
                           {replySubmitting ? '...' : 'Reply'}
                         </button>

@@ -164,7 +164,7 @@ export default function HeroSection() {
                     onClick={() =>
                       document.getElementById('blog')?.scrollIntoView({ behavior: 'smooth' })
                     }
-                    className="px-8 py-4 bg-pixel-blue text-white rounded-full font-semibold hover:bg-[#1A3BC2] transition-colors duration-300 cursor-pointer"
+                    className="px-8 py-4 bg-pixel-blue text-white font-bold hover:bg-[#1A3BC2] transition-colors duration-300 cursor-pointer"
                   >
                     Read My Blog
                   </motion.button>
@@ -174,7 +174,7 @@ export default function HeroSection() {
                     onClick={() =>
                       document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
                     }
-                    className="px-7 py-4 bg-tint-blue text-pixel-ink rounded-full font-semibold hover:bg-[#CDD9FF] transition-colors duration-300 cursor-pointer"
+                    className="px-7 py-4 bg-tint-blue text-pixel-ink font-bold hover:bg-[#CDD9FF] transition-colors duration-300 cursor-pointer"
                   >
                     View Projects
                   </motion.button>

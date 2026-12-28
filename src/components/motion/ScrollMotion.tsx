@@ -4,7 +4,6 @@ import {
   useScroll,
   useTransform,
   useSpring,
-  useMotionValue,
 } from 'framer-motion';
 
 /**
@@ -92,7 +91,7 @@ interface ScrollZoomSectionProps {
 }
 
 /**
- * Continuous scroll-linked zoom (kecil -> besar) + subtle 3D pitch as element scrolls into view
+ * Continuous scroll-linked zoom (kecil -> besar) as element scrolls into view
  */
 export function ScrollZoomSection({
   children,
@@ -111,22 +110,12 @@ export function ScrollZoomSection({
   });
 
   const scale = useTransform(smoothProgress, [0, 1], [0.84, 1]);
-  const rotateX = useTransform(smoothProgress, [0, 1], [16, 0]);
   const y = useTransform(smoothProgress, [0, 1], [85, 0]);
   const opacity = useTransform(smoothProgress, [0, 0.35, 1], [0.2, 0.88, 1]);
 
   return (
-    <div ref={ref} style={{ perspective: 1400 }} className={className}>
-      <motion.div
-        style={{
-          scale,
-          rotateX,
-          y,
-          opacity,
-          transformStyle: 'preserve-3d',
-          transformOrigin: 'center bottom',
-        }}
-      >
+    <div ref={ref} className={className}>
+      <motion.div style={{ scale, y, opacity, transformOrigin: 'center bottom' }}>
         {children}
       </motion.div>
     </div>
@@ -228,53 +217,6 @@ export function ParallaxLayer({
   );
 }
 
-interface ParallaxImageProps {
-  src: string;
-  alt: string;
-  className?: string;
-  strength?: number;
-}
-
-/**
- * Editorial image parallax inside an overflow-hidden frame:
- * the image smoothly glides vertically as you scroll past the card
- */
-export function ParallaxImage({
-  src,
-  alt,
-  className = '',
-  strength = 26,
-}: ParallaxImageProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 200,
-    damping: 36,
-    restDelta: 0.001,
-  });
-
-  const y = useTransform(smooth, [0, 1], [`-${strength}%`, `${strength}%`]);
-
-  return (
-    <div ref={ref} className="w-full h-full overflow-hidden">
-      <motion.img
-        src={src}
-        alt={alt}
-        draggable={false}
-        style={{ y, scale: 1.54 }}
-        className={`w-full h-full object-cover will-change-transform ${className}`}
-        onError={(e) => {
-          (e.target as HTMLElement).style.display = 'none';
-        }}
-      />
-    </div>
-  );
-}
-
 interface ParallaxSectionBackdropProps {
   label: string;
   direction?: 'left' | 'right';
@@ -315,86 +257,6 @@ export function ParallaxSectionBackdrop({
         }`}
       >
         {label}
-      </motion.div>
-    </div>
-  );
-}
-
-interface Tilt3DCardProps {
-  children: React.ReactNode;
-  className?: string;
-  maxTilt?: number;
-  onClick?: () => void;
-}
-
-/**
- * Subtle, modern 3D perspective card with interactive pointer tilt & warm sheen
- */
-export function Tilt3DCard({
-  children,
-  className = '',
-  maxTilt = 6,
-  onClick,
-}: Tilt3DCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState(false);
-
-  const mouseX = useMotionValue(0.5);
-  const mouseY = useMotionValue(0.5);
-
-  const rotateX = useSpring(
-    useTransform(mouseY, [0, 1], [maxTilt, -maxTilt]),
-    { stiffness: 220, damping: 24 }
-  );
-  const rotateY = useSpring(
-    useTransform(mouseX, [0, 1], [-maxTilt, maxTilt]),
-    { stiffness: 220, damping: 24 }
-  );
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    mouseX.set(Math.max(0, Math.min(1, px)));
-    mouseY.set(Math.max(0, Math.min(1, py)));
-  };
-
-  const handleMouseLeave = () => {
-    setHovered(false);
-    mouseX.set(0.5);
-    mouseY.set(0.5);
-  };
-
-  return (
-    <div style={{ perspective: 1100 }} className="h-full">
-      <motion.div
-        ref={cardRef}
-        onClick={onClick}
-        onMouseEnter={() => setHovered(true)}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX,
-          rotateY,
-          transformStyle: 'preserve-3d',
-        }}
-        whileHover={{ y: -4 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
-        className={`relative h-full will-change-transform ${className}`}
-      >
-        {children}
-        {/* Subtle neutral light reflection overlay on hover */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 ${
-            hovered ? 'opacity-100' : 'opacity-0'
-          }`}
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(163,163,163,0.06) 55%, rgba(0,0,0,0.04) 100%)',
-          }}
-        />
       </motion.div>
     </div>
   );

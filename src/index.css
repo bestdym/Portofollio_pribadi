@@ -64,6 +64,56 @@
     4px 0 0 0 var(--color-pixel-ink);
 }
 
+/* Bingkai yang sama tanpa margin, untuk kartu di dalam grid */
+@utility pixel-border {
+  box-shadow:
+    0 -4px 0 0 var(--color-pixel-ink),
+    0 4px 0 0 var(--color-pixel-ink),
+    -4px 0 0 0 var(--color-pixel-ink),
+    4px 0 0 0 var(--color-pixel-ink);
+}
+
+/* Kartu blog: terangkat dan meninggalkan bayangan biru saat disorot */
+@utility pixel-lift {
+  transition: transform 160ms ease-out;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-pixel-blue);
+    transition: transform 160ms ease-out;
+  }
+  @media (hover: hover) {
+    &:hover {
+      transform: translate(-5px, -5px);
+    }
+    &:hover::before {
+      transform: translate(14px, 14px);
+    }
+  }
+}
+
+/* Kartu proyek: badan kaset gim dengan sudut atas berundak */
+@utility cartridge {
+  background: var(--color-pixel-ink);
+  clip-path: polygon(
+    0 8px, 8px 8px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+    100% 100%, 0 100%
+  );
+}
+
+/* Keempat sudut berundak seperti piksel */
+@utility pixel-corners {
+  clip-path: polygon(
+    0 8px, 8px 8px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}
+
 /* Garis Experience: titik-titik piksel yang terisi biru saat dilewati */
 @utility rail {
   background: repeating-linear-gradient(#B4C4F5 0 6px, transparent 6px 14px);

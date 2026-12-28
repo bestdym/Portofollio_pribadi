@@ -9,22 +9,18 @@ import {
 } from '../../services/blogCommentService';
 import {
   ScrollReveal,
-  Tilt3DCard,
-  ParallaxImage,
   ParallaxLayer,
   ParallaxSectionBackdrop,
 } from '../motion/ScrollMotion';
 import { PixelEdge } from '../motion/PixelEdge';
 import {
   Calendar,
-  ArrowRight,
   X,
   Images,
   Sparkles,
   ChevronDown,
   MessageCircleQuestion,
   MessageSquare,
-  Quote,
 } from 'lucide-react';
 
 interface QAItem {
@@ -154,7 +150,7 @@ function InteractiveQAAccordion({
     <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
       {!compact && items.length > 1 && (
         <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
+          <span className="text-xs font-bold text-neutral-600 flex items-center gap-1.5">
             <MessageCircleQuestion className="w-3.5 h-3.5" />
             {items.length} Interactive Questions
           </span>
@@ -173,14 +169,14 @@ function InteractiveQAAccordion({
         return (
           <div
             key={idx}
-            className={`rounded-xl border transition-colors duration-200 overflow-hidden ${
+            className={`border-2 transition-colors duration-200 overflow-hidden ${
               dark
                 ? isOpen
                   ? 'bg-neutral-900 border-neutral-700'
                   : 'bg-neutral-900/60 border-neutral-800 hover:border-neutral-700'
                 : isOpen
-                ? 'bg-white border-neutral-300 shadow-2xs'
-                : 'bg-neutral-50/90 border-neutral-200/80 hover:border-neutral-300'
+                ? 'bg-white border-pixel-ink'
+                : 'bg-tint-blue border-tint-blue hover:border-pixel-ink'
             }`}
           >
             <button
@@ -193,10 +189,10 @@ function InteractiveQAAccordion({
             >
               <div className="flex items-start gap-2.5 min-w-0">
                 <span
-                  className={`shrink-0 mt-0.5 px-2 py-0.5 text-[10px] font-bold rounded-md uppercase tracking-wide ${
+                  className={`shrink-0 mt-0.5 px-2 py-0.5 text-[10px] font-black ${
                     dark
                       ? 'bg-white text-neutral-950'
-                      : 'bg-neutral-950 text-white'
+                      : 'bg-pixel-blue text-white'
                   }`}
                 >
                   Q
@@ -232,15 +228,15 @@ function InteractiveQAAccordion({
                     } ${
                       dark
                         ? 'border-neutral-800 bg-neutral-950/50'
-                        : 'border-neutral-100 bg-neutral-50/60'
+                        : 'border-tint-blue bg-white'
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
                       <span
-                        className={`shrink-0 mt-0.5 px-2 py-0.5 text-[10px] font-bold rounded-md uppercase tracking-wide ${
+                        className={`shrink-0 mt-0.5 px-2 py-0.5 text-[10px] font-black ${
                           dark
                             ? 'bg-neutral-800 text-neutral-200'
-                            : 'bg-neutral-200 text-neutral-800'
+                            : 'bg-pixel-yellow text-pixel-ink'
                         }`}
                       >
                         A
@@ -405,7 +401,7 @@ export default function BlogSection({
           </div>
         ) : blogs.length === 0 ? (
           <ScrollReveal variant="scale">
-            <div className="bg-neutral-50 rounded-2xl border border-neutral-200 p-12 text-center max-w-lg mx-auto">
+            <div className="pixel-border bg-white p-12 text-center max-w-lg mx-auto">
               <Sparkles className="w-8 h-8 text-neutral-400 mx-auto mb-3" />
               <p className="text-neutral-900 font-semibold text-base mb-1">
                 No blog posts yet
@@ -440,13 +436,12 @@ export default function BlogSection({
                     delay={(index % 3) * 0.08}
                     className="h-full"
                   >
-                    <Tilt3DCard
+                    <div
                       onClick={() => setSelectedId(post.id)}
-                      maxTilt={isInteractiveQA ? 3 : 5}
-                      className="rounded-3xl cursor-pointer"
+                      className="pixel-lift relative isolate h-full cursor-pointer"
                     >
                       <article
-                        className={`h-full flex overflow-hidden rounded-3xl transition-all duration-300 border group ${
+                        className={`pixel-border h-full flex overflow-hidden group ${
                           layout.horizontal
                             ? layout.photoSide === 'right'
                               ? 'flex-col lg:flex-row-reverse'
@@ -454,31 +449,34 @@ export default function BlogSection({
                             : 'flex-col'
                         } ${
                           isDarkEditorial
-                            ? 'bg-neutral-950 text-white border-neutral-800 shadow-[0_14px_38px_rgba(0,0,0,0.16)]'
-                            : 'bg-white text-neutral-950 border-neutral-200/90 hover:border-neutral-300 shadow-[0_6px_26px_rgba(0,0,0,0.04)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
+                            ? 'bg-pixel-ink text-white'
+                            : 'bg-white text-pixel-ink'
                         }`}
                       >
                         {/* Optional Photo — only rendered when the post has one */}
                         {hasPhoto && (
                           <div
-                            className={`relative bg-neutral-100 overflow-hidden shrink-0 ${
+                            className={`relative bg-tint-blue overflow-hidden shrink-0 border-pixel-ink ${
                               layout.horizontal
-                                ? 'h-56 lg:h-auto lg:w-[46%]'
-                                : 'h-52 w-full'
+                                ? `aspect-video border-b-4 lg:aspect-auto lg:w-[46%] lg:border-b-0 ${
+                                    layout.photoSide === 'right' ? 'lg:border-l-4' : 'lg:border-r-4'
+                                  }`
+                                : 'aspect-video w-full border-b-4'
                             }`}
                           >
                             {post.cover_image ? (
-                              <ParallaxImage
+                              <img
                                 src={post.cover_image}
                                 alt={post.title}
-                                strength={26}
+                                draggable={false}
+                                className="w-full h-full object-cover lg:absolute lg:inset-0"
                               />
                             ) : (
-                              <div className="w-full h-full bg-tint-blue animate-pulse" />
+                              <div className="w-full h-full bg-[#CDD9FF] animate-pulse" />
                             )}
 
                             {extraPhotosCount > 0 && (
-                              <div className="absolute bottom-3 right-3 inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 bg-neutral-950/75 backdrop-blur-md text-white rounded-md">
+                              <div className="absolute bottom-0 right-0 inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 bg-pixel-ink text-white">
                                 <Images className="w-3.5 h-3.5" />+{extraPhotosCount} photos
                               </div>
                             )}
@@ -491,32 +489,19 @@ export default function BlogSection({
                             {/* Top Meta Row */}
                             <div className="flex items-center justify-between gap-2 mb-3">
                               {post.created_at ? (
-                                <div
-                                  className={`flex items-center gap-1.5 text-xs ${
-                                    isDarkEditorial
-                                      ? 'text-neutral-400'
-                                      : 'text-neutral-400'
+                                <p
+                                  className={`text-sm font-bold ${
+                                    isDarkEditorial ? 'text-pixel-yellow' : 'text-pixel-blue'
                                   }`}
                                 >
-                                  <Calendar className="w-3.5 h-3.5" />
-                                  <span>{formatDate(post.created_at)}</span>
-                                </div>
+                                  {formatDate(post.created_at)}
+                                </p>
                               ) : (
                                 <span />
                               )}
 
-                              {!hasPhoto && !isInteractiveQA && (
-                                <Quote
-                                  className={`w-4 h-4 ${
-                                    isDarkEditorial
-                                      ? 'text-neutral-600'
-                                      : 'text-neutral-300'
-                                  }`}
-                                />
-                              )}
-
                               {isInteractiveQA && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-neutral-200/80 text-neutral-800">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 bg-pixel-yellow text-pixel-ink">
                                   <MessageCircleQuestion className="w-3 h-3" />
                                   Q&amp;A
                                 </span>
@@ -524,10 +509,10 @@ export default function BlogSection({
 
                               {!hasPhoto && extraPhotosCount > 0 && (
                                 <span
-                                  className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                                  className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 ${
                                     isDarkEditorial
-                                      ? 'bg-neutral-800 text-neutral-200'
-                                      : 'bg-neutral-200/80 text-neutral-700'
+                                      ? 'bg-neutral-700 text-white'
+                                      : 'bg-tint-blue text-pixel-ink'
                                   }`}
                                 >
                                   <Images className="w-3 h-3" />
@@ -538,14 +523,10 @@ export default function BlogSection({
 
                             {/* Title */}
                             <h3
-                              className={`font-bold leading-snug mb-3 transition-colors ${
+                              className={`font-black leading-tight text-balance mb-3 ${
                                 !hasPhoto && !isInteractiveQA
                                   ? 'text-2xl sm:text-[1.6rem]'
                                   : 'text-xl'
-                              } ${
-                                isDarkEditorial
-                                  ? 'text-white group-hover:text-neutral-200'
-                                  : 'text-neutral-950 group-hover:text-neutral-700'
                               }`}
                             >
                               {post.title}
@@ -560,19 +541,19 @@ export default function BlogSection({
                                   defaultOpenIndex={0}
                                 />
                                 {qaItems.length > 3 && (
-                                  <p className="mt-2.5 text-xs text-neutral-400">
+                                  <p className="mt-2.5 text-xs font-semibold text-neutral-600">
                                     +{qaItems.length - 3} more questions...
                                   </p>
                                 )}
                               </div>
                             ) : (
                               <p
-                                className={`text-sm leading-relaxed mb-6 ${
+                                className={`text-[0.9375rem] leading-relaxed mb-6 ${
                                   !hasPhoto ? 'line-clamp-5' : 'line-clamp-3'
                                 } ${
                                   isDarkEditorial
                                     ? 'text-neutral-300'
-                                    : 'text-neutral-600'
+                                    : 'text-neutral-700'
                                 }`}
                               >
                                 {post.excerpt || post.content}
@@ -581,38 +562,27 @@ export default function BlogSection({
                           </div>
 
                           {/* Footer Read More & Live Discussion Count */}
-                          <div
-                            className={`mt-auto pt-4 border-t flex items-center justify-between gap-3 ${
-                              isDarkEditorial
-                                ? 'border-neutral-800'
-                                : 'border-neutral-200/70'
-                            }`}
-                          >
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${
-                                isDarkEditorial
-                                  ? 'text-white group-hover:text-neutral-300'
-                                  : 'text-neutral-800 group-hover:text-neutral-950'
-                              }`}
+                          <div className="mt-auto pt-2 flex items-center justify-between gap-3">
+                            <button
+                              type="button"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold bg-pixel-blue text-white hover:bg-[#1A3BC2] transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pixel-yellow"
                             >
                               {isInteractiveQA ? 'Open & Discuss' : 'Read & Discuss'}
-                              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                            </span>
+                            </button>
 
                             <span
-                              className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                                isDarkEditorial
-                                  ? 'text-neutral-400'
-                                  : 'text-neutral-500'
+                              className={`inline-flex items-center gap-1.5 text-sm font-bold ${
+                                isDarkEditorial ? 'text-neutral-300' : 'text-neutral-600'
                               }`}
                             >
-                              <MessageSquare className="w-3.5 h-3.5" />
+                              <MessageSquare className="w-4 h-4" />
+                              <span className="sr-only">Comments:</span>
                               {commentCounts[post.id] || 0}
                             </span>
                           </div>
                         </div>
                       </article>
-                    </Tilt3DCard>
+                    </div>
                   </ScrollReveal>
                 </ParallaxLayer>
               );
@@ -625,18 +595,18 @@ export default function BlogSection({
       {selectedPost && parsedSelectedPost && (
         <div
           onClick={() => setSelectedId(null)}
-          className="fixed inset-0 z-50 bg-neutral-950/65 backdrop-blur-xs overflow-y-auto flex items-start sm:items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-pixel-ink/75 overflow-y-auto flex items-start sm:items-center justify-center p-4 pt-20 sm:p-6"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-neutral-200 overflow-hidden my-6 max-h-[90vh] flex flex-col"
+            className="pixel-border relative bg-white max-w-3xl w-full overflow-hidden sm:my-6 max-h-[calc(100dvh-6rem)] sm:max-h-[90vh] flex flex-col"
           >
             {/* Top Sticky Bar */}
-            <div className="px-6 py-4 border-b border-neutral-200/80 flex items-center justify-between gap-4 bg-white/95 backdrop-blur-sm shrink-0">
+            <div className="px-6 py-4 border-b-4 border-pixel-ink flex items-center justify-between gap-4 bg-tint-blue shrink-0">
               <div className="flex items-center gap-2.5">
                 {selectedPost.created_at && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500">
-                    <Calendar className="w-3.5 h-3.5 text-neutral-600" />
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-pixel-ink">
+                    <Calendar className="w-4 h-4" />
                     {formatDate(selectedPost.created_at)}
                   </span>
                 )}
@@ -644,7 +614,7 @@ export default function BlogSection({
 
               <button
                 onClick={() => setSelectedId(null)}
-                className="p-2 text-neutral-400 hover:text-neutral-950 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer"
+                className="p-2 bg-pixel-ink text-white hover:bg-pixel-blue transition-colors cursor-pointer"
                 aria-label="Close article"
               >
                 <X className="w-5 h-5" />
@@ -653,14 +623,14 @@ export default function BlogSection({
 
             {/* Scrollable Article Content */}
             <div className="overflow-y-auto p-6 sm:p-8 space-y-6">
-              <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-neutral-950 leading-tight">
+              <h2 className="font-sans text-2xl sm:text-3xl font-black text-pixel-ink leading-tight">
                 {selectedPost.title}
               </h2>
 
               {selectedPost.cover_image && (
                 <div
                   onClick={() => setLightboxImage(selectedPost.cover_image || null)}
-                  className="rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 cursor-zoom-in group"
+                  className="overflow-hidden border-4 border-pixel-ink bg-tint-blue cursor-zoom-in group"
                 >
                   <img
                     src={selectedPost.cover_image}
@@ -682,7 +652,7 @@ export default function BlogSection({
                   ) : (
                     <p
                       key={idx}
-                      className="text-neutral-600 text-sm sm:text-base leading-relaxed whitespace-pre-line"
+                      className="text-neutral-700 text-base leading-relaxed whitespace-pre-line"
                     >
                       {block.text}
                     </p>
@@ -692,7 +662,7 @@ export default function BlogSection({
 
               {/* Photo Gallery */}
               {selectedPost.gallery_images && selectedPost.gallery_images.length > 0 && (
-                <div className="pt-6 border-t border-neutral-200/80 space-y-3">
+                <div className="pt-6 border-t-4 border-tint-blue space-y-3">
                   <h4 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
                     <Images className="w-4 h-4 text-neutral-600" />
                     Photo Gallery ({selectedPost.gallery_images.length})
@@ -702,7 +672,7 @@ export default function BlogSection({
                       <div
                         key={idx}
                         onClick={() => setLightboxImage(imgUrl)}
-                        className="rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-video cursor-zoom-in group"
+                        className="overflow-hidden border-4 border-pixel-ink bg-tint-blue aspect-video cursor-zoom-in group"
                       >
                         <img
                           src={imgUrl}
@@ -728,11 +698,11 @@ export default function BlogSection({
       {lightboxImage && (
         <div
           onClick={() => setLightboxImage(null)}
-          className="fixed inset-0 z-[60] bg-neutral-950/92 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+          className="fixed inset-0 z-[60] bg-pixel-ink/95 flex items-center justify-center p-4 cursor-zoom-out"
         >
           <button
             onClick={() => setLightboxImage(null)}
-            className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+            className="absolute top-5 right-5 p-2.5 bg-white text-pixel-ink hover:bg-pixel-yellow transition-colors cursor-pointer"
             aria-label="Close photo preview"
           >
             <X className="w-5 h-5" />
@@ -741,7 +711,7 @@ export default function BlogSection({
             src={lightboxImage}
             alt="Photo preview"
             onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl cursor-default"
+            className="max-w-full max-h-[88vh] object-contain border-4 border-white cursor-default"
           />
         </div>
       )}

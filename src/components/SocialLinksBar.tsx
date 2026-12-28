@@ -1,5 +1,3 @@
-import React from 'react';
-import { motion } from 'framer-motion';
 import { Mail } from 'lucide-react';
 import { siteProfile } from '../config/siteProfile';
 
@@ -20,129 +18,63 @@ function InstagramSvg({ className }: { className?: string }) {
 }
 
 const SOCIAL_ITEMS = [
-  {
-    key: 'github',
-    ...siteProfile.socials.github,
-    icon: GitHubSvg,
-    external: true,
-    pillHover:
-      'hover:bg-[#181717] hover:border-[#181717] hover:text-white hover:shadow-[0_8px_20px_rgba(24,23,23,0.22)]',
-    cardHover:
-      'hover:border-[#181717]/40 hover:shadow-[0_10px_24px_rgba(24,23,23,0.1)]',
-    cardIconHover:
-      'group-hover:bg-[#181717] group-hover:border-[#181717] group-hover:text-white',
-    footerHover: 'hover:bg-[#181717] hover:border-[#181717] hover:text-white',
-  },
-  {
-    key: 'email',
-    ...siteProfile.socials.email,
-    icon: Mail,
-    external: false,
-    pillHover:
-      'hover:bg-[#EA4335] hover:border-[#EA4335] hover:text-white hover:shadow-[0_8px_20px_rgba(234,67,53,0.28)]',
-    cardHover:
-      'hover:border-[#EA4335]/50 hover:shadow-[0_10px_24px_rgba(234,67,53,0.14)]',
-    cardIconHover:
-      'group-hover:bg-[#EA4335] group-hover:border-[#EA4335] group-hover:text-white',
-    footerHover: 'hover:bg-[#EA4335] hover:border-[#EA4335] hover:text-white',
-  },
-  {
-    key: 'instagram',
-    ...siteProfile.socials.instagram,
-    icon: InstagramSvg,
-    external: true,
-    pillHover:
-      'hover:bg-gradient-to-tr hover:from-[#FEDA75] hover:via-[#FA7E1E] hover:to-[#D62976] hover:border-transparent hover:text-white hover:shadow-[0_8px_20px_rgba(214,41,118,0.28)]',
-    cardHover:
-      'hover:border-[#E1306C]/50 hover:shadow-[0_10px_24px_rgba(225,48,108,0.16)]',
-    cardIconHover:
-      'group-hover:bg-gradient-to-tr group-hover:from-[#FEDA75] group-hover:via-[#FA7E1E] group-hover:to-[#D62976] group-hover:border-transparent group-hover:text-white',
-    footerHover:
-      'hover:bg-gradient-to-tr hover:from-[#FEDA75] hover:via-[#FA7E1E] hover:to-[#D62976] hover:border-transparent hover:text-white',
-  },
+  { key: 'github', ...siteProfile.socials.github, icon: GitHubSvg, external: true },
+  { key: 'email', ...siteProfile.socials.email, icon: Mail, external: false },
+  { key: 'instagram', ...siteProfile.socials.instagram, icon: InstagramSvg, external: true },
 ];
 
-export function SocialLinksBar({
-  variant = 'hero',
-}: {
-  variant?: 'hero' | 'cards' | 'footer';
-}) {
-  if (variant === 'cards') {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
-        {SOCIAL_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <a
-              key={item.key}
-              href={item.url}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              className={`group flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-neutral-200 shadow-[0_4px_16px_rgba(0,0,0,0.03)] transition-all duration-300 ${item.cardHover}`}
-            >
-              <div
-                className={`w-10 h-10 rounded-xl bg-white border border-neutral-200 text-neutral-700 flex items-center justify-center shrink-0 transition-all duration-300 ${item.cardIconHover}`}
-              >
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 text-left">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                  {item.label}
-                </p>
-                <p className="text-xs font-semibold text-neutral-900 truncate">
-                  {item.handle}
-                </p>
-              </div>
-            </a>
-          );
-        })}
-      </div>
-    );
-  }
-
-  if (variant === 'footer') {
-    return (
-      <div className="flex items-center gap-2">
-        {SOCIAL_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <a
-              key={item.key}
-              href={item.url}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              title={`${item.label}: ${item.handle}`}
-              aria-label={item.label}
-              className={`w-8 h-8 rounded-full border border-neutral-200 bg-neutral-50 text-neutral-500 flex items-center justify-center transition-all duration-200 ${item.footerHover}`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-            </a>
-          );
-        })}
-      </div>
-    );
-  }
-
-  // Default: 'hero' — crisp frosted glass icon pills with brand-colored hover
+export function SocialLinksBar({ variant }: { variant: 'hero' | 'cards' | 'footer' }) {
+  const cards = variant === 'cards';
+  const layout = {
+    hero: 'flex flex-wrap items-center justify-center gap-2.5',
+    cards: 'grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8',
+    footer: 'flex items-center gap-2',
+  }[variant];
   return (
-    <div className="flex items-center justify-center gap-2.5 sm:gap-3 flex-wrap">
-      {SOCIAL_ITEMS.map((item) => {
-        const Icon = item.icon;
-        return (
-          <motion.a
-            key={item.key}
-            href={item.url}
-            target={item.external ? '_blank' : undefined}
-            rel={item.external ? 'noopener noreferrer' : undefined}
-            whileHover={{ y: -3, scale: 1.05 }}
-            whileTap={{ scale: 0.96 }}
-            title={`${item.label}: ${item.handle}`}
-            aria-label={item.label}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/75 backdrop-blur-md border border-neutral-200/90 shadow-[0_4px_14px_rgba(0,0,0,0.04)] text-neutral-600 text-xs font-medium transition-all duration-250 ${item.pillHover}`}
+    <div className={layout}>
+      {SOCIAL_ITEMS.map(({ key, label, handle, url, icon: Icon, external }) => {
+        const link = {
+          href: url,
+          target: external ? '_blank' : undefined,
+          rel: external ? 'noopener noreferrer' : undefined,
+        };
+        if (variant === 'hero') {
+          return (
+            <a
+              key={key}
+              {...link}
+              title={`${label}: ${handle}`}
+              className="inline-flex items-center gap-2 px-3 py-2 text-sm font-bold text-pixel-ink transition-colors hover:bg-pixel-yellow focus-visible:outline-3 focus-visible:outline-pixel-blue"
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </a>
+          );
+        }
+        return cards ? (
+          <a
+            key={key}
+            {...link}
+            className="group flex items-center gap-3 p-3 bg-white transition-colors hover:bg-pixel-yellow focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-pixel-yellow"
           >
-            <Icon className="w-3.5 h-3.5" />
-            <span>{item.label}</span>
-          </motion.a>
+            <span className="w-11 h-11 bg-pixel-blue text-white grid place-items-center shrink-0 transition-colors group-hover:bg-pixel-ink">
+              <Icon className="w-5 h-5" />
+            </span>
+            <span className="min-w-0 text-left leading-snug">
+              <span className="block text-sm text-neutral-700 group-hover:text-pixel-ink">{label}</span>
+              <span className="block text-sm font-bold text-pixel-ink truncate">{handle}</span>
+            </span>
+          </a>
+        ) : (
+          <a
+            key={key}
+            {...link}
+            title={`${label}: ${handle}`}
+            aria-label={label}
+            className="w-9 h-9 bg-white text-pixel-ink grid place-items-center transition-colors hover:bg-pixel-yellow focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-pixel-yellow"
+          >
+            <Icon className="w-4 h-4" />
+          </a>
         );
       })}
     </div>

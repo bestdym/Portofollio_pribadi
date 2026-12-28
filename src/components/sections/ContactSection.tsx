@@ -9,6 +9,11 @@ import {
 } from '../motion/ScrollMotion';
 import { tellRobot } from '../../lib/robot';
 import { PixelEdge } from '../motion/PixelEdge';
+import { PixelIcon } from '../motion/PixelIcon';
+import { siteProfile } from '../../config/siteProfile';
+
+const FIELD =
+  'w-full px-4 py-3 border-2 border-pixel-ink bg-white text-pixel-ink placeholder:text-neutral-500 focus:outline-3 focus:outline-pixel-blue focus:border-pixel-blue text-base disabled:opacity-60';
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -63,81 +68,92 @@ export default function ContactSection() {
           </ScrollReveal>
         </ParallaxLayer>
 
-        {/* Scroll-linked Scale (Kecil -> Besar) + Subtle 3D Pitch */}
+        {/* Scroll-linked Scale (Kecil -> Besar) */}
         <ScrollZoomSection>
-          <div data-robot-ledge className="bg-white rounded-3xl p-8 md:p-12">
-            {status === 'success' && (
-              <div className="mb-6 p-4 bg-white border border-neutral-300 text-neutral-900 rounded-xl text-center font-medium text-sm">
-                Message sent successfully! I&apos;ll get back to you soon.
+          <div data-robot-ledge className="pixel-corners bg-white">
+            <div className="p-6 md:p-10">
+              {/* Alamat dan perangko, seperti sebuah surat */}
+              <div className="mb-8 flex items-start justify-between gap-6">
+                <p className="text-xl md:text-2xl font-black leading-tight text-pixel-ink">
+                  To: {siteProfile.name}
+                </p>
+                <span className="shrink-0 bg-pixel-yellow p-3">
+                  <PixelIcon name="bit" size={4} />
+                </span>
               </div>
-            )}
-            {status === 'error' && (
-              <div className="mb-6 p-4 bg-neutral-100 border border-neutral-300 text-neutral-800 rounded-xl text-center font-medium text-sm">
-                {errorMessage}
-              </div>
-            )}
+              {status === 'success' && (
+                <div role="status" className="mb-6 p-4 bg-tint-blue text-pixel-ink text-center font-bold">
+                  Message sent successfully! I&apos;ll get back to you soon.
+                </div>
+              )}
+              {status === 'error' && (
+                <div role="alert" className="mb-6 p-4 bg-pixel-yellow text-pixel-ink text-center font-bold">
+                  {errorMessage}
+                </div>
+              )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label htmlFor="name" className="font-bold text-pixel-ink">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      disabled={status === 'loading'}
+                      className={FIELD}
+                      placeholder="Chirlhuda"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="email" className="font-bold text-pixel-ink">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      disabled={status === 'loading'}
+                      className={FIELD}
+                      placeholder="chirlhuda@example.com"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium text-neutral-800">
-                    Name
+                  <label htmlFor="message" className="font-bold text-pixel-ink">
+                    Message
                   </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
                     onChange={handleChange}
                     required
                     disabled={status === 'loading'}
-                    className="w-full px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 transition-all text-sm"
-                    placeholder="John Doe"
-                  />
+                    rows={5}
+                    className={`${FIELD} resize-none`}
+                    placeholder="Your message here..."
+                  ></textarea>
                 </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-neutral-800">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    disabled={status === 'loading'}
-                    className="w-full px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 transition-all text-sm"
-                    placeholder="john@example.com"
-                  />
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-sm font-medium text-neutral-800">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
+                <button
+                  type="submit"
                   disabled={status === 'loading'}
-                  rows={5}
-                  className="w-full px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 transition-all resize-none text-sm"
-                  placeholder="Your message here..."
-                ></textarea>
-              </div>
-
-              <button
-                type="submit"
-                disabled={status === 'loading'}
-                className="w-full py-4 bg-pixel-blue hover:bg-[#1A3BC2] text-white rounded-xl font-semibold tracking-wide transition-all duration-300 disabled:opacity-70 shadow-[0_10px_24px_rgba(0,0,0,0.14)] hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
-              >
-                {status === 'loading' ? 'Sending...' : 'Send Message'}
-              </button>
-            </form>
+                  className="w-full py-4 bg-pixel-blue hover:bg-[#1A3BC2] text-white text-lg font-bold transition-colors disabled:opacity-70 cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pixel-yellow"
+                >
+                  {status === 'loading' ? 'Sending...' : 'Send Message'}
+                </button>
+              </form>
+            </div>
           </div>
         </ScrollZoomSection>
       </div>

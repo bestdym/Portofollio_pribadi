@@ -12,11 +12,11 @@ import SkeletonCard from '../SkeletonCard';
 import type { Project } from '../../hooks/usePortfolioData';
 import {
   ScrollReveal,
-  Tilt3DCard,
   ParallaxLayer,
   ParallaxSectionBackdrop,
 } from '../motion/ScrollMotion';
 import { PixelEdge } from '../motion/PixelEdge';
+import { PixelIcon } from '../motion/PixelIcon';
 import { ExternalLink, Code } from 'lucide-react';
 
 // Lama satu kartu tampil sebelum bergeser sendiri, milidetik
@@ -26,7 +26,7 @@ const SLIDE_SECONDS = 0.95;
 const mod = (n: number, size: number) => ((n % size) + size) % size;
 
 /**
- * Satu kartu. Ukuran dan kemiringannya dihitung langsung dari posisi geser,
+ * Satu kartu. Ukuran dan tingginya dihitung langsung dari posisi geser,
  * jadi selalu seirama. Jaraknya melingkar: setiap salinan kartu yang sama
  * tampil persis sama, sehingga perpindahan antarsalinan tidak terlihat.
  */
@@ -37,7 +37,6 @@ const ProjectCard = memo(function ProjectCard({
   position,
   isActive,
   isCopy,
-  canTilt,
   onSelect,
 }: {
   project: Project;
@@ -46,7 +45,6 @@ const ProjectCard = memo(function ProjectCard({
   position: MotionValue<number>;
   isActive: boolean;
   isCopy: boolean;
-  canTilt: boolean;
   onSelect: (index: number) => void;
 }) {
   const offset = useTransform(position, (p) => {
@@ -56,7 +54,6 @@ const ProjectCard = memo(function ProjectCard({
   const scale = useTransform(offset, (d) => 1.06 - 0.15 * Math.abs(d));
   const opacity = useTransform(offset, (d) => 1 - 0.15 * Math.abs(d));
   const y = useTransform(offset, (d) => -8 + 16 * Math.abs(d));
-  const rotateY = useTransform(offset, (d) => -5 * d);
 
   return (
     <div
@@ -66,96 +63,99 @@ const ProjectCard = memo(function ProjectCard({
     >
       <motion.div
         data-robot-roof
-        style={{ scale, opacity, y, rotateY, transformPerspective: 1200 }}
-        className={`relative h-full will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
+        style={{ scale, opacity, y }}
+        className={`relative h-full flex flex-col will-change-transform ${!isActive ? 'cursor-pointer' : ''}`}
       >
-        <Tilt3DCard
-          maxTilt={isActive && canTilt ? 5 : 0}
-          className="rounded-3xl"
-        >
-          <div
-            className={`h-full flex flex-col rounded-3xl overflow-hidden transition-shadow duration-500 border group ${
-              isActive
-                ? 'bg-white border-transparent shadow-[0_24px_56px_rgba(0,0,0,0.28)]'
-                : 'bg-white border-transparent shadow-[0_6px_22px_rgba(0,0,0,0.04)]'
-            }`}
-          >
-            {/* Thumbnail */}
-            <div className="relative h-52 sm:h-56 w-full bg-neutral-100 overflow-hidden flex items-center justify-center">
+        {/* Badan kaset */}
+        <div className="cartridge flex-1 flex flex-col px-3 pb-3">
+          <div aria-hidden="true" className="h-10 px-2 flex items-center justify-between">
+            <span
+              className={`w-2.5 h-2.5 transition-colors duration-300 ${
+                isActive ? 'bg-pixel-yellow' : 'bg-neutral-600'
+              }`}
+            />
+            <span className="w-2/5 space-y-1">
+              <span className="block h-1 bg-neutral-600" />
+              <span className="block h-1 bg-neutral-600" />
+            </span>
+            <span className="w-2.5" />
+          </div>
+
+          {/* Label kaset */}
+          <div className="flex-1 flex flex-col bg-white">
+            <div className="aspect-video w-full shrink-0 bg-tint-blue overflow-hidden grid place-items-center border-b-4 border-pixel-ink">
               {project.thumbnail_url ? (
                 <img
                   src={project.thumbnail_url}
                   alt={project.title}
                   draggable={false}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = 'none';
                   }}
                 />
               ) : project.thumbnail_url === undefined ? (
-                <div className="w-full h-full bg-tint-blue animate-pulse" />
+                <div className="w-full h-full bg-[#CDD9FF] animate-pulse" />
               ) : (
-                <div className="text-neutral-400 text-sm font-medium flex flex-col items-center gap-1">
-                  <Code className="w-6 h-6 text-neutral-300" />
-                  <span className="text-xs font-mono text-neutral-400">
-                    Project Showcase
-                  </span>
-                </div>
-              )}
-
-              {/* Overlay Tags */}
-              {project.tags && project.tags.length > 0 && (
-                <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
-                  {project.tags.slice(0, 3).map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs font-medium px-2.5 py-1 bg-neutral-950/80 text-white rounded-md"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                <span className="bg-pixel-blue p-5">
+                  <PixelIcon name="code" size={8} />
+                </span>
               )}
             </div>
 
-            {/* Body */}
-            <div className="p-6 flex flex-col flex-1">
-              <h3 className="font-extrabold text-[1.375rem] text-neutral-950 mb-2 leading-tight group-hover:text-neutral-700 transition-colors">
+            <div className="p-5 flex flex-col flex-1">
+              <h3 className="font-black text-[1.375rem] text-pixel-ink leading-tight text-balance">
                 {project.title}
               </h3>
-              <p className="text-sm text-neutral-600 line-clamp-3 mb-6 flex-1 leading-relaxed">
+              <p className="mt-2 text-[0.9375rem] text-neutral-700 line-clamp-3 leading-relaxed">
                 {project.description || 'No project description provided.'}
               </p>
 
-              <div className="flex items-center gap-5 mt-auto pt-4 border-t border-neutral-200/70">
-                {project.demo_url && (
-                  <a
-                    href={project.demo_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    tabIndex={isCopy ? -1 : undefined}
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 hover:text-neutral-600 transition-colors"
-                  >
-                    <ExternalLink size={16} /> Live Demo
-                  </a>
-                )}
-                {project.github_url && (
-                  <a
-                    href={project.github_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    tabIndex={isCopy ? -1 : undefined}
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-neutral-500 hover:text-neutral-950 transition-colors"
-                  >
-                    <Code size={16} /> Repo
-                  </a>
-                )}
-              </div>
+              {project.tags && project.tags.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {project.tags.slice(0, 3).map((tag) => (
+                    <li
+                      key={tag}
+                      className="text-xs font-bold px-2 py-1 bg-tint-blue text-pixel-ink"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {(project.demo_url || project.github_url) && (
+                <div className="mt-auto pt-5 flex flex-wrap items-center gap-3">
+                  {project.demo_url && (
+                    <a
+                      href={project.demo_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={isCopy ? -1 : undefined}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold bg-pixel-blue text-white hover:bg-[#1A3BC2] transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pixel-yellow"
+                    >
+                      <ExternalLink size={16} /> Live Demo
+                    </a>
+                  )}
+                  {project.github_url && (
+                    <a
+                      href={project.github_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={isCopy ? -1 : undefined}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold bg-tint-blue text-pixel-ink hover:bg-[#CDD9FF] transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pixel-yellow"
+                    >
+                      <Code size={16} /> Repo
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
-        </Tilt3DCard>
+        </div>
+        <div aria-hidden="true" className="bg-pixel-ink mx-7 h-5 shrink-0" />
       </motion.div>
     </div>
   );
@@ -395,7 +395,7 @@ export default function ProjectsSection({
           </div>
         ) : projects.length === 0 ? (
           <div className="max-w-7xl mx-auto px-4 md:px-8">
-            <div className="bg-neutral-50 rounded-2xl border border-neutral-200 p-12 text-center max-w-lg mx-auto">
+            <div className="pixel-border bg-white p-12 text-center max-w-lg mx-auto">
               <p className="text-neutral-900 font-semibold text-base mb-1">
                 No projects yet
               </p>
@@ -457,7 +457,6 @@ export default function ProjectsSection({
                     position={position}
                     isActive={index % count === activeIndex}
                     isCopy={index < base || index >= base + count}
-                    canTilt={!isDragging}
                     onSelect={handleSelect}
                   />
                 ))}
@@ -475,10 +474,10 @@ export default function ProjectsSection({
                       type="button"
                       onClick={() => slideTo(base + idx)}
                       aria-label={`View ${project.title}`}
-                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      className={`h-2.5 transition-all duration-300 cursor-pointer ${
                         isActive
                           ? 'w-7 bg-pixel-yellow'
-                          : 'w-2 bg-white/50 hover:bg-white'
+                          : 'w-2.5 bg-white/50 hover:bg-white'
                       }`}
                     />
                   );

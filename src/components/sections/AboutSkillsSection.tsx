@@ -1,5 +1,3 @@
-import React from 'react';
-import { motion } from 'framer-motion';
 import {
   ScrollReveal,
   ScrollHorizontalTrack,
@@ -8,6 +6,31 @@ import {
 } from '../motion/ScrollMotion';
 import { PixelEdge } from '../motion/PixelEdge';
 import { databases, languages } from '../../data/skills';
+
+const GROUPS = [
+  { skills: languages, direction: 'left', distance: 190 },
+  { skills: databases, direction: 'right', distance: 175 },
+] as const;
+
+/** Satu teknologi dalam bingkai piksel */
+function SkillTile({ name, icon }: { name: string; icon: string }) {
+  return (
+    <div className="group w-[6.25rem] md:w-[7.25rem] transition-transform duration-150 ease-out hover:-translate-y-1.5">
+      <div className="pixel-corners bg-pixel-ink p-2 transition-colors duration-150 group-hover:bg-pixel-blue">
+        <div className="h-16 md:h-[4.5rem] bg-white grid place-items-center">
+          <img
+            src={icon}
+            alt=""
+            className="w-9 h-9 md:w-10 md:h-10 object-contain grayscale group-hover:grayscale-0 transition-[filter] duration-300"
+          />
+        </div>
+        <p className="pt-2 pb-0.5 text-[0.8125rem] font-bold leading-tight text-white whitespace-nowrap">
+          {name}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function AboutSkillsSection() {
   return (
@@ -32,53 +55,19 @@ export default function AboutSkillsSection() {
         </ParallaxLayer>
 
         <div className="flex flex-col gap-8">
-          {/* Row 1: Strong Scroll-driven Right -> Left */}
-          <ScrollHorizontalTrack direction="left" distance={190}>
-            <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6">
-              {languages.map((skill, idx) => (
-                <ScrollReveal key={skill.name} variant="scale" delay={idx * 0.04}>
-                  <motion.div
-                    whileHover={{ y: -6, scale: 1.05, rotateY: 8 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                    className="group relative flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-white border border-neutral-200 hover:border-neutral-400 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] transition-all duration-300 cursor-pointer"
-                  >
-                    <img
-                      src={skill.icon}
-                      alt={skill.name}
-                      className="w-8 h-8 md:w-9 md:h-9 object-contain grayscale group-hover:grayscale-0 transition-[filter] duration-300"
-                    />
-                    <span className="text-neutral-800 group-hover:text-neutral-950 text-xs md:text-sm font-semibold transition-colors whitespace-nowrap">
-                      {skill.name}
-                    </span>
-                  </motion.div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </ScrollHorizontalTrack>
-
-          {/* Row 2: Strong Scroll-driven Left -> Right */}
-          <ScrollHorizontalTrack direction="right" distance={175}>
-            <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6">
-              {databases.map((skill, idx) => (
-                <ScrollReveal key={skill.name} variant="scale" delay={idx * 0.06}>
-                  <motion.div
-                    whileHover={{ y: -6, scale: 1.05, rotateY: -8 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                    className="group relative flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-white border border-neutral-200 hover:border-neutral-400 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] transition-all duration-300 cursor-pointer"
-                  >
-                    <img
-                      src={skill.icon}
-                      alt={skill.name}
-                      className="w-8 h-8 md:w-9 md:h-9 object-contain grayscale group-hover:grayscale-0 transition-[filter] duration-300"
-                    />
-                    <span className="text-neutral-800 group-hover:text-neutral-950 text-xs md:text-sm font-semibold transition-colors whitespace-nowrap">
-                      {skill.name}
-                    </span>
-                  </motion.div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </ScrollHorizontalTrack>
+          {GROUPS.map(({ skills, direction, distance }) => (
+            <ScrollHorizontalTrack key={direction} direction={direction} distance={distance}>
+              <ul className="flex flex-wrap justify-center gap-3 md:gap-5">
+                {skills.map((skill, idx) => (
+                  <li key={skill.name}>
+                    <ScrollReveal variant="scale" delay={idx * 0.04}>
+                      <SkillTile {...skill} />
+                    </ScrollReveal>
+                  </li>
+                ))}
+              </ul>
+            </ScrollHorizontalTrack>
+          ))}
         </div>
       </div>
     </section>
