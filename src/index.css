@@ -63,3 +63,44 @@
     -4px 0 0 0 var(--color-pixel-ink),
     4px 0 0 0 var(--color-pixel-ink);
 }
+
+/* Garis Experience: titik-titik piksel yang terisi biru saat dilewati */
+@utility rail {
+  background: repeating-linear-gradient(#B4C4F5 0 6px, transparent 6px 14px);
+}
+
+@utility rail-link {
+  height: 6px;
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px);
+  transition: color 300ms;
+}
+
+/* Tiket: lubang bulat di kedua sisi */
+@utility ticket {
+  mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+@utility barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-pixel-ink) 0 3px, transparent 3px 5px,
+    var(--color-pixel-ink) 5px 6px, transparent 6px 10px,
+    var(--color-pixel-ink) 10px 12px, transparent 12px 13px
+  );
+}
+
+@utility scanlines {
+  background-image: repeating-linear-gradient(rgb(20 24 31 / 0.14) 0 2px, transparent 2px 5px);
+}
+
+@keyframes led {
+  50% { opacity: 0.2; }
+}
+
+@utility led {
+  animation: led 1.3s steps(1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import HeroSection from './components/sections/HeroSection';
 import ExperienceSection from './components/sections/ExperienceSection';
+import AwardsSection from './components/sections/AwardsSection';
 import BlogSection from './components/sections/BlogSection';
 import ProjectsSection from './components/sections/ProjectsSection';
 import AboutSkillsSection from './components/sections/AboutSkillsSection';
@@ -24,6 +25,8 @@ function Home() {
         <HeroSection />
 
         <ExperienceSection />
+
+        <AwardsSection />
 
         <BlogSection blogs={blogs} loading={blogsLoading} />
 

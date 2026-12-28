@@ -6,10 +6,11 @@ import { databases, languages } from './skills';
 /** Semua ucapan robot. Ubah kalimatnya di sini. */
 export const ROBOT_NAME = 'Bit';
 
-export type GuideSection = 'experience' | 'blog' | 'projects' | 'skills' | 'contact';
+export type GuideSection = 'experience' | 'awards' | 'blog' | 'projects' | 'skills' | 'contact';
 
 export const GUIDE_SECTIONS: { id: GuideSection; label: string; hint: string }[] = [
-  { id: 'experience', label: 'Experience', hint: 'Pick a year to see what Dimas did back then.' },
+  { id: 'experience', label: 'Experience', hint: 'Keep scrolling. I will climb down with you.' },
+  { id: 'awards', label: 'Awards', hint: 'I polish this trophy every morning.' },
   { id: 'blog', label: 'Blog', hint: 'Click a post to open it. You can leave a comment too.' },
   { id: 'projects', label: 'Projects', hint: 'Drag the cards sideways to see more projects.' },
   { id: 'skills', label: 'Skills', hint: 'These are the tools Dimas builds with.' },
@@ -81,7 +82,7 @@ export function buildQuestions(projects: Project[]): Question[] {
     questions.push({
       ask: 'Any awards?',
       answer: awards.map((item) => `${item.role} (${item.period})`).join('\n'),
-      goTo: 'experience',
+      goTo: 'awards',
     });
   }
   if (projects.length) {

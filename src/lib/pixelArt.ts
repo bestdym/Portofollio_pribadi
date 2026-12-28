@@ -7,6 +7,7 @@ export const PIXEL_COLORS: Record<string, string> = {
   D: '#1A3BC2',
   Y: '#FFC42E',
   O: '#E89A00',
+  F: 'currentColor',
 };
 
 export const ICONS = {
@@ -43,6 +44,46 @@ export const ICONS = {
     'KWWWWWWWWWWWK',
     'KWWWWWWWWWWWK',
     'KKKKKKKKKKKKK',
+  ],
+  bolt: [
+    '...FFF.',
+    '..FFF..',
+    '.FFF...',
+    'FFFFFF.',
+    '...FFF.',
+    '..FFF..',
+    '.FF....',
+    'FF.....',
+  ],
+  person: [
+    '...KKKKKK...',
+    '..KKKKKKKK..',
+    '..KKKKKKKK..',
+    '..KKWWWWKK..',
+    '..KWKWWKWK..',
+    '..WWWWWWWW..',
+    '...WWWWWW...',
+    '....WWWW....',
+    '..BBBWWBBB..',
+    '.BBBBBBBBBB.',
+    '.BBBBBBBBBB.',
+  ],
+  code: [
+    '..W......W..',
+    '.W......W.W.',
+    'W......W...W',
+    '.W....W...W.',
+    '..W..W...W..',
+  ],
+  seal: [
+    '..YYYY..',
+    '.YYYYYY.',
+    'YYWWWWYO',
+    'YYWWWWYO',
+    '.YYYYYO.',
+    '..OOOO..',
+    '..BB.BB.',
+    '..B...B.',
   ],
 } satisfies Record<string, string[]>;
 

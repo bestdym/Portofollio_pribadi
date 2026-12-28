@@ -380,7 +380,7 @@ export default function BlogSection({
 
   return (
     <section id="blog" className="pt-32 pb-24 relative overflow-hidden bg-white">
-      <PixelEdge from="#E3EAFF" />
+      <PixelEdge from="#14181F" />
       <ParallaxSectionBackdrop label="JOURNAL" direction="left" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8">

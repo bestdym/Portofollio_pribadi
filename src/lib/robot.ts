@@ -1,6 +1,6 @@
 import { ICONS, PIXEL_COLORS } from './pixelArt';
 
-export type RobotPose = 'stand' | 'walk' | 'run' | 'jump' | 'held' | 'trophy' | 'type' | 'build' | 'juggle' | 'mail' | 'sleep';
+export type RobotPose = 'stand' | 'walk' | 'run' | 'jump' | 'climb' | 'cling' | 'held' | 'trophy' | 'type' | 'build' | 'juggle' | 'mail' | 'sleep';
 
 export type RobotEvent = 'busy' | 'sent' | 'failed';
 /** Beri tahu robot tentang kejadian di halaman, misalnya pesan terkirim. */
@@ -102,6 +102,11 @@ function drawBody(ctx: CanvasRenderingContext2D, frame: RobotFrame) {
   const top = floor - ROBOT_H + bob;
 
   const legs = (lx: number, i: number) => {
+    // Memanjat: kaki menjepit garis dan bergantian turun
+    if (pose === 'climb' || pose === 'cling') {
+      px('D', x + (i ? 8 : 4), floor - 3, 2, pose === 'climb' && beat % 2 === i ? 1 : 3);
+      return;
+    }
     // Melompat: kaki terbuka dan terlipat
     if (pose === 'jump') {
       px('D', lx + (i ? 1 : -1), floor - 3, 2, 2);
@@ -175,6 +180,13 @@ function drawBody(ctx: CanvasRenderingContext2D, frame: RobotFrame) {
       px('D', x + 12, strike ? top + 10 : top + 7, 2, 3);
       px('K', x + 14, strike ? top + 10 : top + 3, strike ? 3 : 1, strike ? 1 : 5);
       px('G', strike ? x + 16 : x + 12, strike ? top + 9 : top + 1, strike ? 3 : 5, strike ? 4 : 3);
+      break;
+    }
+    case 'climb':
+    case 'cling': {
+      const reach = pose === 'climb' ? (beat % 2) * 3 : 0;
+      px('D', x - 1, top + 3 + reach, 2, 8 - reach);
+      px('D', x + 13, top + 6 - reach, 2, 5 + reach);
       break;
     }
     case 'run':

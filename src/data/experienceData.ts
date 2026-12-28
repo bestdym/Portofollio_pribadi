@@ -1,9 +1,7 @@
 export type ExperienceType =
   | 'Work'
   | 'Internship'
-  | 'Project'
   | 'Award'
-  | 'Certification'
   | 'Education';
 
 export interface ExperienceItem {
@@ -23,6 +21,34 @@ export interface ExperienceYearGroup {
   subtitle: string;
   items: ExperienceItem[];
 }
+
+export interface Certificate {
+  name: string;
+  title: string;
+  issuer: string;
+  date: string;
+}
+
+export const certificates: Certificate[] = [
+  {
+    name: 'BNSP',
+    title: 'Certificate of Competence in Technical Support',
+    issuer: 'BNSP',
+    date: 'Jul 2025',
+  },
+  {
+    name: 'MTCNA',
+    title: 'MikroTik Certified Network Associate',
+    issuer: 'MikroTik Academy',
+    date: 'Apr 2025',
+  },
+  {
+    name: 'TOEIC 550',
+    title: 'Test of English for International Communication',
+    issuer: 'ETS',
+    date: 'Mar 2025',
+  },
+];
 
 export const experienceByYear: ExperienceYearGroup[] = [
   {
@@ -60,21 +86,6 @@ export const experienceByYear: ExperienceYearGroup[] = [
           'Demonstrated and presented the complete application before judges.',
         ],
         tags: ['Flutter', 'Dart', 'Multiplatform', '3rd Place'],
-      },
-      {
-        id: 'exp-2024-stewa',
-        type: 'Project',
-        role: 'UI/UX & App Developer — Stewa Room',
-        organization: 'Room Management & Rental App',
-        period: 'Apr 2024',
-        location: 'Yogyakarta',
-        summary:
-          'Designed and implemented a responsive room rental interface consistent across mobile and web.',
-        highlights: [
-          'Built room listings, detail pages, booking forms, and an admin dashboard.',
-          'Structured reusable UI components for clean cross-platform scalability.',
-        ],
-        tags: ['UI/UX', 'Flutter', 'Responsive Design'],
       },
     ],
   },
@@ -114,37 +125,6 @@ export const experienceByYear: ExperienceYearGroup[] = [
         tags: ['HTML/CSS', 'JavaScript', 'Chart.js', '2nd Place'],
       },
       {
-        id: 'exp-2025-certs',
-        type: 'Certification',
-        role: 'MTCNA, BNSP & TOEIC Certifications',
-        organization: 'MikroTik Academy · BNSP · ETS',
-        period: 'Mar – Jul 2025',
-        location: 'Indonesia',
-        summary:
-          'Validated networking, technical support, and English proficiency through national & global credentials.',
-        highlights: [
-          'MTCNA (MikroTik Certified Network Associate) — Apr 2025.',
-          'BNSP Certificate of Competence in Technical Support — Jul 2025.',
-          'TOEIC (Test of English for International Communication) Score 550 — Mar 2025.',
-        ],
-        tags: ['MTCNA', 'BNSP', 'TOEIC 550'],
-      },
-      {
-        id: 'exp-2025-silat',
-        type: 'Project',
-        role: 'Full Stack Developer — SiLat',
-        organization: 'Equipment Lending System (TJKT)',
-        period: 'May – Jun 2025',
-        location: 'Yogyakarta',
-        summary:
-          'Built a school laboratory equipment lending web platform with Laravel & Vue.js.',
-        highlights: [
-          'Implemented MVC architecture with Laravel Starter Kit, Vue.js, and MySQL.',
-          'Created loan/return validation flows plus CSV import & export in the admin panel.',
-        ],
-        tags: ['Laravel', 'Vue.js', 'MySQL', 'CSV'],
-      },
-      {
         id: 'exp-2025-smk',
         type: 'Education',
         role: 'Computer & Network Engineering (TJKT)',
@@ -180,22 +160,6 @@ export const experienceByYear: ExperienceYearGroup[] = [
           'Zendo (On-demand Ojek Platform): Mobile & web API integration with query optimization.',
         ],
         tags: ['Laravel', 'TypeScript', 'PostgreSQL', 'MySQL'],
-      },
-      {
-        id: 'exp-2026-nutriguard',
-        type: 'Project',
-        role: 'Full Stack & AI Developer — Nutri Guard',
-        organization: 'AI Family Nutrition Coach',
-        period: 'Dec 2025 – Jan 2026',
-        location: 'Yogyakarta',
-        summary:
-          'Fullstack health & nutrition web app combining Laravel, React, PyTorch vision, and LLM recipes.',
-        highlights: [
-          'Integrated AI NutriScan (Python + PyTorch, Food-101) via CLI for automatic food logging.',
-          'Built FitChef powered by Gemini/Groq for AI recipe generation & PDF export.',
-          'Implemented Chart.js growth tracking, family chat, and weekly reports.',
-        ],
-        tags: ['Laravel', 'React', 'PyTorch', 'Gemini/Groq'],
       },
       {
         id: 'exp-2026-umby',
