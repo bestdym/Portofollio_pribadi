@@ -57,7 +57,7 @@ export function SocialLinksBar({ variant }: { variant: 'hero' | 'cards' | 'foote
             {...link}
             className="group flex items-center gap-3 p-3 bg-white transition-colors hover:bg-pixel-yellow focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-pixel-yellow"
           >
-            <span className="w-11 h-11 bg-pixel-blue text-white grid place-items-center shrink-0 transition-colors group-hover:bg-pixel-ink">
+            <span className="w-11 h-11 bg-pixel-ink text-white grid place-items-center shrink-0">
               <Icon className="w-5 h-5" />
             </span>
             <span className="min-w-0 text-left leading-snug">
