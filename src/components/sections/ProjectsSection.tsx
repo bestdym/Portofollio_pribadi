@@ -69,16 +69,22 @@ const ProjectCard = memo(function ProjectCard({
         {/* Badan kaset */}
         <div className="cartridge flex-1 flex flex-col px-3 pb-3">
           <div aria-hidden="true" className="h-10 px-2 flex items-center justify-between">
-            <span
-              className={`w-2.5 h-2.5 transition-colors duration-300 ${
-                isActive ? 'bg-pixel-yellow' : 'bg-neutral-600'
-              }`}
-            />
+            {/* Tombol jendela Mac: berwarna di kartu aktif, abu-abu di kartu lain */}
+            <span className="w-12 flex gap-1.5">
+              {['bg-[#FF5F57]', 'bg-[#FEBC2E]', 'bg-[#28C840]'].map((color) => (
+                <span
+                  key={color}
+                  className={`w-3 h-3 rounded-full transition-colors duration-300 ${
+                    isActive ? color : 'bg-neutral-600'
+                  }`}
+                />
+              ))}
+            </span>
             <span className="w-2/5 space-y-1">
               <span className="block h-1 bg-neutral-600" />
               <span className="block h-1 bg-neutral-600" />
             </span>
-            <span className="w-2.5" />
+            <span className="w-12" />
           </div>
 
           {/* Label kaset */}
