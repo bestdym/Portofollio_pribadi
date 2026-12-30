@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { certificates, experienceByYear, type ExperienceItem } from '../../data/experienceData';
 import { PixelEdge } from '../motion/PixelEdge';
+import { ParallaxSectionBackdrop } from '../motion/ScrollMotion';
 import { PixelIcon } from '../motion/PixelIcon';
 
 const awards = experienceByYear
@@ -38,6 +39,7 @@ export default function AwardsSection() {
   return (
     <section id="awards" className="relative overflow-x-clip bg-pixel-ink pt-32 pb-28">
       <PixelEdge from="#E3EAFF" />
+      <ParallaxSectionBackdrop label="TROPHY" direction="right" dark sticky />
 
       <div className="relative max-w-6xl mx-auto px-4 md:px-8">
         <header className="text-center">

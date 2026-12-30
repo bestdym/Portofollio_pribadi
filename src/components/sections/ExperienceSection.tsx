@@ -3,6 +3,7 @@ import { motion, useInView, useReducedMotion, useScroll } from 'framer-motion';
 import { experienceByYear, type ExperienceItem } from '../../data/experienceData';
 import { Artifact } from '../experience/Artifacts';
 import { PixelEdge } from '../motion/PixelEdge';
+import { ParallaxSectionBackdrop } from '../motion/ScrollMotion';
 
 const startOf = (item: ExperienceItem) => {
   const month = item.period.slice(0, 3);
@@ -84,6 +85,7 @@ export default function ExperienceSection() {
   return (
     <section id="experience" className="relative overflow-x-clip bg-tint-blue pt-32 pb-28">
       <PixelEdge from="#FFFFFF" />
+      <ParallaxSectionBackdrop label="CAREER" direction="left" sticky />
 
       <div className="relative max-w-6xl mx-auto px-4 md:px-8">
         <header className="text-center">

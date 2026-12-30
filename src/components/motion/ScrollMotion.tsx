@@ -221,6 +221,8 @@ interface ParallaxSectionBackdropProps {
   label: string;
   direction?: 'left' | 'right';
   dark?: boolean;
+  /** Untuk section panjang: tulisannya ikut menempel di layar selama section terlihat */
+  sticky?: boolean;
 }
 
 /** Latar section: tulisan besar yang bergeser saat digulir */
@@ -228,6 +230,7 @@ export function ParallaxSectionBackdrop({
   label,
   direction = 'left',
   dark = false,
+  sticky = false,
 }: ParallaxSectionBackdropProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -248,11 +251,13 @@ export function ParallaxSectionBackdrop({
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0"
+      className="pointer-events-none absolute inset-0 overflow-clip select-none z-0"
     >
       <motion.div
         style={{ x: textX }}
-        className={`absolute top-[22%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[7rem] sm:text-[10rem] md:text-[13.5rem] font-black tracking-[0.1em] uppercase will-change-transform ${
+        className={`${
+          sticky ? 'sticky top-[30vh] mt-[30vh] w-max' : 'absolute top-[22%]'
+        } left-1/2 -translate-x-1/2 whitespace-nowrap text-[7rem] sm:text-[10rem] md:text-[13.5rem] font-black tracking-[0.1em] uppercase will-change-transform ${
           dark ? 'text-white/[0.07]' : 'text-pixel-ink/[0.045]'
         }`}
       >
