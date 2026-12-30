@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, matchPath, useLocation } from 'react-router-dom';
 import HeroSection from './components/sections/HeroSection';
 import ExperienceSection from './components/sections/ExperienceSection';
 import AwardsSection from './components/sections/AwardsSection';
@@ -12,10 +12,22 @@ import { SocialLinksBar } from './components/SocialLinksBar';
 import Robot from './components/Robot';
 import { usePortfolioData } from './hooks/usePortfolioData';
 import { siteProfile } from './config/siteProfile';
-import Admin from './pages/Admin';
+import { isOverlay } from './lib/blogRoute';
+import BlogPostPage from './pages/BlogPostPage';
 
-function Home() {
+// Dimuat terpisah supaya pengunjung tidak ikut mengunduh halaman admin
+const Admin = lazy(() => import('./pages/Admin'));
+
+function Home({ openSlug }: { openSlug?: string }) {
   const { projects, blogs, projectsLoading, blogsLoading } = usePortfolioData();
+
+  // Alamat seperti /#blog: section baru ada setelah React berjalan
+  useEffect(() => {
+    document.title = siteProfile.pageTitle;
+    if (window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    }
+  }, []);
 
   return (
     <div className="site min-h-screen bg-white text-neutral-950 font-sans selection:bg-pixel-blue selection:text-white overflow-x-clip">
@@ -28,7 +40,7 @@ function Home() {
 
         <AwardsSection />
 
-        <BlogSection blogs={blogs} loading={blogsLoading} />
+        <BlogSection blogs={blogs} loading={blogsLoading} openSlug={openSlug} />
 
         <ProjectsSection projects={projects} loading={projectsLoading} />
 
@@ -56,13 +68,28 @@ function Home() {
   );
 }
 
+function Pages() {
+  const location = useLocation();
+  // Tulisan yang diklik dari halaman utama dibuka sebagai jendela di atasnya
+  const openSlug = isOverlay(location.state)
+    ? matchPath('/blog/:slug', location.pathname)?.params.slug
+    : undefined;
+
+  return (
+    <Suspense fallback={null}>
+      <Routes location={openSlug ? '/' : location}>
+        <Route path="/" element={<Home openSlug={openSlug} />} />
+        <Route path="/blog/:slug" element={<BlogPostPage />} />
+        <Route path="/admin" element={<Admin />} />
+      </Routes>
+    </Suspense>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/admin" element={<Admin />} />
-      </Routes>
+      <Pages />
     </BrowserRouter>
   );
 }

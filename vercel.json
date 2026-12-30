@@ -1,8 +1,17 @@
 {
+  "redirects": [
+    { "source": "/blog", "destination": "/#blog", "permanent": false }
+  ],
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/blog/:slug", "destination": "/api/post?slug=:slug" },
+    { "source": "/blog/:slug/cover", "destination": "/api/cover?slug=:slug" },
+    { "source": "/admin", "destination": "/index.html" }
+  ],
+  "headers": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/admin",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]
 }

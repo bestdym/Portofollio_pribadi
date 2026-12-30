@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import SkeletonCard from '../SkeletonCard';
-import BlogDiscussion from './BlogDiscussion';
+import { BlogArticle } from '../blog/BlogArticle';
+import { InteractiveQAAccordion } from '../blog/QAAccordion';
 import type { BlogPost } from '../../hooks/usePortfolioData';
 import {
   fetchBlogCommentCounts,
@@ -13,252 +14,17 @@ import {
   ParallaxSectionBackdrop,
 } from '../motion/ScrollMotion';
 import { PixelEdge } from '../motion/PixelEdge';
+import { siteProfile } from '../../config/siteProfile';
+import { formatDate, parseBlogContent } from '../../lib/blogContent';
+import { blogPath, overlayState } from '../../lib/blogRoute';
 import {
   Calendar,
   X,
   Images,
   Sparkles,
-  ChevronDown,
   MessageCircleQuestion,
   MessageSquare,
 } from 'lucide-react';
-
-interface QAItem {
-  question: string;
-  answer: string;
-}
-
-type ContentBlock =
-  | { type: 'qa'; items: QAItem[] }
-  | { type: 'paragraph'; text: string };
-
-function formatDate(dateString?: string) {
-  if (!dateString) return '';
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    }).format(new Date(dateString));
-  } catch {
-    return '';
-  }
-}
-
-/**
- * Parse blog content into regular paragraphs and structured Q&A pairs.
- * Supports lines prefixed with Q:/Tanya:/T: and A:/Jawab:/J:
- */
-function parseBlogContent(content: string): { blocks: ContentBlock[]; qaItems: QAItem[] } {
-  const rawBlocks = content
-    .split(/\n\s*\n/)
-    .map((b) => b.trim())
-    .filter(Boolean);
-
-  const blocks: ContentBlock[] = [];
-  const allQA: QAItem[] = [];
-
-  for (const block of rawBlocks) {
-    const lines = block
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean);
-
-    const hasQA = lines.some((l) => /^(Q:|Tanya:|T:)/i.test(l));
-
-    if (hasQA) {
-      const qaItems: QAItem[] = [];
-      let currentQ = '';
-      let currentA: string[] = [];
-
-      const flush = () => {
-        if (currentQ) {
-          qaItems.push({
-            question: currentQ,
-            answer: currentA.join('\n').trim(),
-          });
-          currentQ = '';
-          currentA = [];
-        }
-      };
-
-      for (const line of lines) {
-        if (/^(Q:|Tanya:|T:)/i.test(line)) {
-          flush();
-          currentQ = line.replace(/^(Q:|Tanya:|T:)\s*/i, '').trim();
-        } else if (/^(A:|Jawab:|J:)/i.test(line)) {
-          currentA.push(line.replace(/^(A:|Jawab:|J:)\s*/i, '').trim());
-        } else if (currentQ) {
-          currentA.push(line);
-        }
-      }
-      flush();
-
-      if (qaItems.length > 0) {
-        allQA.push(...qaItems);
-        const lastBlock = blocks[blocks.length - 1];
-        if (lastBlock && lastBlock.type === 'qa') {
-          lastBlock.items.push(...qaItems);
-        } else {
-          blocks.push({ type: 'qa', items: qaItems });
-        }
-        continue;
-      }
-    }
-
-    blocks.push({ type: 'paragraph', text: block });
-  }
-
-  return { blocks, qaItems: allQA };
-}
-
-/**
- * Reusable interactive accordion for Q&A items (works both on cards and in modal)
- */
-function InteractiveQAAccordion({
-  items,
-  compact = false,
-  defaultOpenIndex = 0,
-  dark = false,
-}: {
-  items: QAItem[];
-  compact?: boolean;
-  defaultOpenIndex?: number | null;
-  dark?: boolean;
-}) {
-  const [openIndices, setOpenIndices] = useState<number[]>(
-    defaultOpenIndex !== null && items.length > defaultOpenIndex ? [defaultOpenIndex] : []
-  );
-
-  const toggleIndex = (idx: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setOpenIndices((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
-    );
-  };
-
-  const toggleAll = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (openIndices.length === items.length) {
-      setOpenIndices([]);
-    } else {
-      setOpenIndices(items.map((_, i) => i));
-    }
-  };
-
-  return (
-    <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
-      {!compact && items.length > 1 && (
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-bold text-neutral-600 flex items-center gap-1.5">
-            <MessageCircleQuestion className="w-3.5 h-3.5" />
-            {items.length} Interactive Questions
-          </span>
-          <button
-            type="button"
-            onClick={toggleAll}
-            className="text-xs font-medium text-neutral-500 hover:text-neutral-950 transition-colors cursor-pointer"
-          >
-            {openIndices.length === items.length ? 'Collapse all' : 'Expand all'}
-          </button>
-        </div>
-      )}
-
-      {items.map((item, idx) => {
-        const isOpen = openIndices.includes(idx);
-        return (
-          <div
-            key={idx}
-            className={`border-2 transition-colors duration-200 overflow-hidden ${
-              dark
-                ? isOpen
-                  ? 'bg-neutral-900 border-neutral-700'
-                  : 'bg-neutral-900/60 border-neutral-800 hover:border-neutral-700'
-                : isOpen
-                ? 'bg-white border-pixel-ink'
-                : 'bg-tint-blue border-tint-blue hover:border-pixel-ink'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={(e) => toggleIndex(idx, e)}
-              className={`w-full text-left flex items-start justify-between gap-3 cursor-pointer ${
-                compact ? 'px-3.5 py-3' : 'px-4 py-3.5'
-              }`}
-              aria-expanded={isOpen}
-            >
-              <div className="flex items-start gap-2.5 min-w-0">
-                <span
-                  className={`shrink-0 mt-0.5 px-2 py-0.5 text-[10px] font-black ${
-                    dark
-                      ? 'bg-white text-neutral-950'
-                      : 'bg-pixel-blue text-white'
-                  }`}
-                >
-                  Q
-                </span>
-                <span
-                  className={`font-semibold leading-snug ${
-                    compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
-                  } ${dark ? 'text-white' : 'text-neutral-900'}`}
-                >
-                  {item.question}
-                </span>
-              </div>
-
-              <ChevronDown
-                className={`w-4 h-4 shrink-0 mt-0.5 transition-transform duration-300 ${
-                  isOpen ? 'rotate-180' : ''
-                } ${dark ? 'text-neutral-400' : 'text-neutral-500'}`}
-              />
-            </button>
-
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
-                >
-                  <div
-                    className={`border-t ${
-                      compact ? 'px-3.5 py-3' : 'px-4 py-3.5'
-                    } ${
-                      dark
-                        ? 'border-neutral-800 bg-neutral-950/50'
-                        : 'border-tint-blue bg-white'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <span
-                        className={`shrink-0 mt-0.5 px-2 py-0.5 text-[10px] font-black ${
-                          dark
-                            ? 'bg-neutral-800 text-neutral-200'
-                            : 'bg-pixel-yellow text-pixel-ink'
-                        }`}
-                      >
-                        A
-                      </span>
-                      <p
-                        className={`leading-relaxed whitespace-pre-line ${
-                          compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
-                        } ${dark ? 'text-neutral-300' : 'text-neutral-600'}`}
-                      >
-                        {item.answer || 'No answer yet.'}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 /**
  * Determine flexible asymmetric bento span & layout direction per post
@@ -307,15 +73,25 @@ function getCardLayout(index: number, total: number, hasPhoto: boolean) {
 export default function BlogSection({
   blogs,
   loading,
+  openSlug,
 }: {
   blogs: BlogPost[];
   loading: boolean;
+  /** Tulisan yang sedang dibuka di jendela, dari alamat /blog/... */
+  openSlug?: string;
 }) {
-  // Simpan id saja: foto bisa baru datang setelah tulisan dibuka
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedPost = blogs.find((b) => b.id === selectedId) ?? null;
+  const navigate = useNavigate();
+  const selectedPost = (openSlug && blogs.find((b) => b.slug === openSlug)) || null;
+  const selectedTitle = selectedPost?.title;
+  const closePost = useCallback(() => navigate(-1), [navigate]);
+
+  /** Klik biasa membuka jendela; Ctrl/klik tengah tetap membuka tab baru */
+  const openPost = (post: BlogPost, e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(blogPath(post.slug), { state: overlayState });
+  };
   const hasBlogs = blogs.length > 0;
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -347,32 +123,19 @@ export default function BlogSection({
   }, []);
 
   useEffect(() => {
+    if (!selectedTitle) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (lightboxImage) {
-          setLightboxImage(null);
-        } else if (selectedId) {
-          setSelectedId(null);
-        }
-      }
+      if (e.key === 'Escape') closePost();
     };
-
-    if (selectedId || lightboxImage) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
-
+    document.title = `${selectedTitle} | ${siteProfile.name}`;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.title = siteProfile.pageTitle;
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedId, lightboxImage]);
-
-  const parsedSelectedPost = selectedPost
-    ? parseBlogContent(selectedPost.content)
-    : null;
+  }, [selectedTitle, closePost]);
 
   return (
     <section id="blog" className="pt-32 pb-24 relative overflow-hidden bg-white">
@@ -437,7 +200,7 @@ export default function BlogSection({
                     className="h-full"
                   >
                     <div
-                      onClick={() => setSelectedId(post.id)}
+                      onClick={(e) => openPost(post, e)}
                       className="pixel-lift relative isolate h-full cursor-pointer"
                     >
                       <article
@@ -563,12 +326,12 @@ export default function BlogSection({
 
                           {/* Footer Read More & Live Discussion Count */}
                           <div className="mt-auto pt-2 flex items-center justify-between gap-3">
-                            <button
-                              type="button"
+                            <a
+                              href={blogPath(post.slug)}
                               className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold bg-pixel-blue text-white hover:bg-[#1A3BC2] transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pixel-yellow"
                             >
                               {isInteractiveQA ? 'Open & Discuss' : 'Read & Discuss'}
-                            </button>
+                            </a>
 
                             <span
                               className={`inline-flex items-center gap-1.5 text-sm font-bold ${
@@ -592,9 +355,9 @@ export default function BlogSection({
       </div>
 
       {/* Article Reader Modal */}
-      {selectedPost && parsedSelectedPost && (
+      {selectedPost && (
         <div
-          onClick={() => setSelectedId(null)}
+          onClick={closePost}
           className="fixed inset-0 z-50 bg-pixel-ink/75 overflow-y-auto flex items-start sm:items-center justify-center p-4 pt-20 sm:p-6"
         >
           <div
@@ -613,7 +376,7 @@ export default function BlogSection({
               </div>
 
               <button
-                onClick={() => setSelectedId(null)}
+                onClick={closePost}
                 className="p-2 bg-pixel-ink text-white hover:bg-pixel-blue transition-colors cursor-pointer"
                 aria-label="Close article"
               >
@@ -627,92 +390,12 @@ export default function BlogSection({
                 {selectedPost.title}
               </h2>
 
-              {selectedPost.cover_image && (
-                <div
-                  onClick={() => setLightboxImage(selectedPost.cover_image || null)}
-                  className="overflow-hidden border-4 border-pixel-ink bg-tint-blue cursor-zoom-in group"
-                >
-                  <img
-                    src={selectedPost.cover_image}
-                    alt={selectedPost.title}
-                    className="w-full max-h-96 object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-              )}
-
-              {/* Article Body with Interactive Q&A */}
-              <div className="space-y-5">
-                {parsedSelectedPost.blocks.map((block, idx) =>
-                  block.type === 'qa' ? (
-                    <InteractiveQAAccordion
-                      key={idx}
-                      items={block.items}
-                      defaultOpenIndex={0}
-                    />
-                  ) : (
-                    <p
-                      key={idx}
-                      className="text-neutral-700 text-base leading-relaxed whitespace-pre-line"
-                    >
-                      {block.text}
-                    </p>
-                  )
-                )}
-              </div>
-
-              {/* Photo Gallery */}
-              {selectedPost.gallery_images && selectedPost.gallery_images.length > 0 && (
-                <div className="pt-6 border-t-4 border-tint-blue space-y-3">
-                  <h4 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                    <Images className="w-4 h-4 text-neutral-600" />
-                    Photo Gallery ({selectedPost.gallery_images.length})
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {selectedPost.gallery_images.map((imgUrl, idx) => (
-                      <div
-                        key={idx}
-                        onClick={() => setLightboxImage(imgUrl)}
-                        className="overflow-hidden border-4 border-pixel-ink bg-tint-blue aspect-video cursor-zoom-in group"
-                      >
-                        <img
-                          src={imgUrl}
-                          alt={`${selectedPost.title} - photo ${idx + 1}`}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {/* Live Two-Way Discussion & Q&A with Visitors */}
-              <BlogDiscussion
-                blogId={selectedPost.id}
+              <BlogArticle
+                post={selectedPost}
                 onCommentCountChange={handleCommentCountChange}
               />
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Lightbox Image Preview */}
-      {lightboxImage && (
-        <div
-          onClick={() => setLightboxImage(null)}
-          className="fixed inset-0 z-[60] bg-pixel-ink/95 flex items-center justify-center p-4 cursor-zoom-out"
-        >
-          <button
-            onClick={() => setLightboxImage(null)}
-            className="absolute top-5 right-5 p-2.5 bg-white text-pixel-ink hover:bg-pixel-yellow transition-colors cursor-pointer"
-            aria-label="Close photo preview"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <img
-            src={lightboxImage}
-            alt="Photo preview"
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[88vh] object-contain border-4 border-white cursor-default"
-          />
         </div>
       )}
     </section>

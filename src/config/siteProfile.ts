@@ -1,7 +1,9 @@
 export const siteProfile = {
   name: 'Dimas Nurdiansyah',
   title: 'Software Developer',
-  bio: 'Full Stack Software Developer building reliable, scalable web & mobile applications with Laravel, React, Vue, Flutter, MySQL, and PostgreSQL.',
+  /** Judul tab halaman utama, sama dengan <title> di index.html */
+  pageTitle: 'Dimas Nurdiansyah | Full Stack Software Developer',
+  bio: 'Dimas Nurdiansyah is a full stack software developer building reliable, scalable web & mobile applications with Laravel, React, Vue, Flutter, MySQL, and PostgreSQL.',
   socials: {
     github: {
       label: 'GitHub',
